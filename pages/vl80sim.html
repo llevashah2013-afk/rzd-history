@@ -98,7 +98,7 @@
                                     <text x="60" y="90" class="gauge-num" id="numSpeed">0</text>
                                     <text x="60" y="106" class="gauge-unit">км/ч</text>
                                 </svg>
-                                <p class="gauge-cap">Скорость</p>
+                                <p class="gauge-cap">Скоростемер</p>
                             </div>
                             <div class="gauge">
                                 <svg viewBox="0 0 120 120" aria-hidden="true">
@@ -110,6 +110,25 @@
                                 </svg>
                                 <p class="gauge-cap">Амперметр</p>
                             </div>
+                        </div>
+                        <div class="sim-minigauges" aria-hidden="true">
+                            <div class="mgu">
+                                <svg viewBox="0 0 60 60"><circle cx="30" cy="30" r="26" class="mgu-face"/><line x1="30" y1="30" x2="30" y2="9" class="mgu-needle" transform="rotate(-35 30 30)"/><circle cx="30" cy="30" r="3" class="mgu-hub"/></svg>
+                                <p class="mgu-cap">ГР</p>
+                            </div>
+                            <div class="mgu">
+                                <svg viewBox="0 0 60 60"><circle cx="30" cy="30" r="26" class="mgu-face"/><line x1="30" y1="30" x2="30" y2="9" class="mgu-needle" transform="rotate(5 30 30)"/><circle cx="30" cy="30" r="3" class="mgu-hub"/></svg>
+                                <p class="mgu-cap">ТЦ</p>
+                            </div>
+                            <div class="mgu">
+                                <svg viewBox="0 0 60 60"><circle cx="30" cy="30" r="26" class="mgu-face"/><line x1="30" y1="30" x2="30" y2="9" class="mgu-needle" transform="rotate(-60 30 30)"/><circle cx="30" cy="30" r="3" class="mgu-hub"/></svg>
+                                <p class="mgu-cap">ТМ</p>
+                            </div>
+                            <div class="mgu">
+                                <svg viewBox="0 0 60 60"><circle cx="30" cy="30" r="26" class="mgu-face"/><line x1="30" y1="30" x2="30" y2="9" class="mgu-needle" transform="rotate(20 30 30)"/><circle cx="30" cy="30" r="3" class="mgu-hub"/></svg>
+                                <p class="mgu-cap">УР</p>
+                            </div>
+                            <p class="mgu-note">ГР · ТЦ · ТМ · УР — условные манометры, как на пульте ВЛ-80</p>
                         </div>
                         <div class="sim-lamps">
                             <span class="lamp-wrap"><i class="lamp" id="lampPant"></i>Пантограф</span>
@@ -149,22 +168,19 @@
                                     <input type="range" id="brakeRange" class="crane-range" min="0" max="100" step="5" value="0">
                                     <p class="sim-block-hint">Вниз — отпустить, вверх — экстренное торможение</p>
                                 </div>
-                                <div class="sim-block sim-block-rbm">
-                                    <p class="sim-block-title">Бдительность машиниста</p>
-                                    <button type="button" id="btnRbm" class="sim-key sim-key-rbm">Бдительность (РБМ)</button>
-                                </div>
                             </div>
                             <div class="sim-block sim-block-wide">
                                 <p class="sim-block-title">Кнопки пульта</p>
                                 <div class="sim-keys">
                                     <button type="button" class="sim-key sim-key-pant" id="btnPantR">Пантограф задний</button>
                                     <button type="button" class="sim-key sim-key-pant" id="btnPantF">Пантограф передний</button>
+                                    <button type="button" class="sim-key sim-key-gray" id="btnLight">Буферный фонарь</button>
                                     <button type="button" class="sim-key sim-key-blue" id="btnGv">Главный выключатель</button>
-                                    <button type="button" class="sim-key sim-key-blue" id="btnLight">Буферный фонарь</button>
                                     <button type="button" class="sim-key sim-key-blue sim-key-horn" id="btnHorn">Тифон (гудок)</button>
-                                    <button type="button" class="sim-key sim-key-blue" id="btnSand">Подача песка</button>
-                                    <button type="button" class="sim-key sim-key-blue" id="btnWeather">Дождь: вкл</button>
                                     <button type="button" class="sim-key sim-key-fire" id="btnFire" disabled>Экстренное тушение отсека</button>
+                                    <button type="button" class="sim-key sim-key-gray" id="btnSand">Подача песка</button>
+                                    <button type="button" class="sim-key sim-key-rbm" id="btnRbm">Бдительность (РБМ)</button>
+                                    <button type="button" class="sim-key sim-key-blue" id="btnWeather">Дождь: вкл</button>
                                     <button type="button" class="sim-key sim-key-blue" id="btnReset">Сброс поездки</button>
                                 </div>
                             </div>
