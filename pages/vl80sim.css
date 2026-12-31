@@ -1,4 +1,7 @@
-/* Симулятор управления ВЛ-80 — пульт, навигация, туториал, РБМ, пожар, скоростемер и книжка (v9) */
+/* Симулятор управления ВЛ-80 — пульт, навигация, туториал, РБМ, пожар, скоростемер и книжка (v9.4)
+   Компоновка пульта по образцу: слева тяга и реверсор, справа вертикальный кран,
+   в центре ряды кнопок: оранжевые токоприёмники, синие «разные кнопки»,
+   красная кнопка экстренного тушения, оранжевый квадрат РБМ в ряду. */
 
 .sim-layout {
     display: grid;
@@ -11,7 +14,6 @@
     padding: 12px;
     border-radius: 18px;
 }
-
 
 .sim-hud {
     padding: 12px;
@@ -122,11 +124,11 @@
     50% { box-shadow: 0 0 20px rgba(255, 215, 110, 0.8); border-color: #ffd76e; }
 }
 
-/* РБМ: оранжевый квадрат, мигает перед срабатыванием автостопа */
+/* РБМ: оранжевая, как на образце; мигает перед срабатыванием автостопа */
 .sim-key-rbm {
-    width: 100%;
-    min-height: 96px;
-    border-radius: 12px;
+    background: linear-gradient(180deg, #8a5c14, #5c3c0a);
+    border-color: #ff9a3c;
+    color: #ffe9b3;
     font-weight: 700;
 }
 
@@ -135,8 +137,8 @@
 }
 
 @keyframes rbmBlink {
-    0%, 49% { background: linear-gradient(180deg, #7a5510, #553b0a); border-color: #ffd76e; color: #ffe9b3; }
-    50%, 100% { background: linear-gradient(180deg, #3a3f47, #262a30); border-color: #4a505a; color: #dfe3ea; }
+    0%, 49% { background: linear-gradient(180deg, #ffb03c, #c97a10); border-color: #ffd76e; }
+    50%, 100% { background: linear-gradient(180deg, #8a5c14, #5c3c0a); border-color: #ff9a3c; }
 }
 
 /* Пожар: красная, мигает, пока горит; без пожара приглушена */
@@ -162,15 +164,28 @@
     50%, 100% { box-shadow: 0 0 4px rgba(255, 70, 50, 0.3); }
 }
 
-/* Токоприёмники: оранжевые при включении */
-.sim-key-pant.on {
-    background: linear-gradient(180deg, #5a4a18, #3a2f0e);
-    border-color: #ffd76e;
+/* Токоприёмники: оранжевые, как стрелки подъёма на образце */
+.sim-key-pant {
+    background: linear-gradient(180deg, #4a3d14, #2e2409);
+    border-color: #b98a2c;
     color: #ffe9b3;
-    box-shadow: inset 0 0 12px rgba(255, 215, 110, 0.3);
+}
+
+.sim-key-pant.on {
+    background: linear-gradient(180deg, #6b5418, #453512);
+    border-color: #ffd76e;
+    color: #fff3d0;
+    box-shadow: inset 0 0 12px rgba(255, 215, 110, 0.35);
 }
 
 .sim-key-pant.on::after { background: #ffe9a0; box-shadow: 0 0 7px #ffe9a0; }
+
+/* Серые кнопки образца: буферный фонарь и подача песка */
+.sim-key-gray {
+    background: linear-gradient(180deg, #565b64, #3a3f47);
+    border-color: #8a909a;
+    color: #eef1f6;
+}
 
 /* «Разные кнопки» пульта: синие, как на образце */
 .sim-key-blue {
@@ -470,6 +485,57 @@
     color: #cfd4dd;
 }
 
+/* Ряд условных манометров ГР/ТЦ/ТМ/УР — как на образце */
+.sim-minigauges {
+    text-align: center;
+    padding: 8px 0 12px;
+    border-top: 1px solid #4a505a;
+    border-bottom: 1px solid #4a505a;
+    margin-bottom: 12px;
+}
+
+.mgu {
+    display: inline-block;
+    margin: 0 9px;
+}
+
+.mgu svg {
+    width: 54px;
+    height: 54px;
+    display: block;
+    margin: 0 auto;
+}
+
+.mgu-face {
+    fill: #f4efdf;
+    stroke: #565b64;
+    stroke-width: 2;
+}
+
+.mgu-needle {
+    stroke: #c62a1e;
+    stroke-width: 2.4;
+    stroke-linecap: round;
+}
+
+.mgu-hub {
+    fill: #23262c;
+}
+
+.mgu-cap {
+    margin: 3px 0 0;
+    font-size: 10.5px;
+    letter-spacing: 0.08em;
+    color: #cfd4dd;
+    font-weight: 700;
+}
+
+.mgu-note {
+    margin: 6px 0 0;
+    font-size: 10.5px;
+    color: #8a909a;
+}
+
 .sim-lamps {
     display: flex;
     flex-wrap: wrap;
@@ -504,7 +570,7 @@
 .lamp.on-blue { background: #6ea8ff; box-shadow: 0 0 8px #6ea8ff; border-color: #6ea8ff; }
 .lamp.on-red { background: #ff5d5d; box-shadow: 0 0 8px #ff5d5d; border-color: #ff5d5d; }
 
-/* Пульт: слева тяга и реверсор, справа кран и РБМ, снизу ряд кнопок */
+/* Пульт: слева тяга и реверсор, справа кран, снизу ряд кнопок */
 .sim-controls {
     display: grid;
     grid-template-columns: minmax(0, 1.15fr) minmax(150px, 0.85fr);
@@ -527,6 +593,7 @@
     text-align: center;
 }
 
+/* Вертикальный кран машиниста с красным набалдашником */
 .crane-range {
     display: block;
     width: 40px;
@@ -538,8 +605,23 @@
     accent-color: #ff5d5d;
 }
 
-.sim-block-rbm .sim-block-title {
-    margin-bottom: 8px;
+.crane-range::-webkit-slider-thumb {
+    appearance: none;
+    width: 26px;
+    height: 26px;
+    border-radius: 50%;
+    background: radial-gradient(circle at 35% 30%, #ff7d6e, #b0352a);
+    border: 2px solid #6b1d16;
+    cursor: grab;
+}
+
+.crane-range::-moz-range-thumb {
+    width: 24px;
+    height: 24px;
+    border-radius: 50%;
+    background: radial-gradient(circle at 35% 30%, #ff7d6e, #b0352a);
+    border: 2px solid #6b1d16;
+    cursor: grab;
 }
 
 .sim-block-title {
@@ -567,14 +649,14 @@
 .sim-key {
     position: relative;
     flex: 1;
-    padding: 10px 12px;
+    padding: 9px 8px;
     border-radius: 10px;
     background: linear-gradient(180deg, #3a3f47, #262a30);
     border: 1px solid #4a505a;
     border-bottom-width: 3px;
     color: #dfe3ea;
     font-family: inherit;
-    font-size: 13.5px;
+    font-size: 12.5px;
     font-weight: 600;
     cursor: pointer;
     transition: background 0.15s, box-shadow 0.15s, transform 0.05s;
@@ -692,7 +774,7 @@
 
 .sim-keys {
     display: grid;
-    grid-template-columns: repeat(3, 1fr);
+    grid-template-columns: repeat(4, 1fr);
     gap: 8px;
 }
 
@@ -732,6 +814,9 @@
     }
     .crane-range {
         height: 150px;
+    }
+    .sim-keys {
+        grid-template-columns: repeat(3, 1fr);
     }
 }
 
