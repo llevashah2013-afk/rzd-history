@@ -1,4 +1,4 @@
-/* Симулятор управления ВЛ-80 — пульт, навигация, туториал, РБМ, пожар, скоростемер и книжка (v8) */
+/* Симулятор управления ВЛ-80 — пульт, навигация, туториал, РБМ, пожар, скоростемер и книжка (v9) */
 
 .sim-layout {
     display: grid;
@@ -122,7 +122,14 @@
     50% { box-shadow: 0 0 20px rgba(255, 215, 110, 0.8); border-color: #ffd76e; }
 }
 
-/* РБМ: оранжевая, мигает перед срабатыванием автостопа */
+/* РБМ: оранжевый квадрат, мигает перед срабатыванием автостопа */
+.sim-key-rbm {
+    width: 100%;
+    min-height: 96px;
+    border-radius: 12px;
+    font-weight: 700;
+}
+
 .sim-key-rbm.on-amber {
     animation: rbmBlink 0.7s steps(1) infinite;
 }
@@ -132,12 +139,18 @@
     50%, 100% { background: linear-gradient(180deg, #3a3f47, #262a30); border-color: #4a505a; color: #dfe3ea; }
 }
 
-/* Пожар: красная, мигает, пока горит */
+/* Пожар: красная, мигает, пока горит; без пожара приглушена */
 .sim-key-fire {
     background: linear-gradient(180deg, #6b1d16, #45110d);
     border-color: #b0352a;
     color: #ffd9d4;
     font-weight: 700;
+}
+
+.sim-key-fire:disabled {
+    opacity: 0.45;
+    cursor: default;
+    box-shadow: none;
 }
 
 .sim-key-fire.on-red {
@@ -147,6 +160,23 @@
 @keyframes firePulse {
     0%, 49% { box-shadow: 0 0 22px rgba(255, 70, 50, 0.9); border-color: #ff5d3a; }
     50%, 100% { box-shadow: 0 0 4px rgba(255, 70, 50, 0.3); }
+}
+
+/* Токоприёмники: оранжевые при включении */
+.sim-key-pant.on {
+    background: linear-gradient(180deg, #5a4a18, #3a2f0e);
+    border-color: #ffd76e;
+    color: #ffe9b3;
+    box-shadow: inset 0 0 12px rgba(255, 215, 110, 0.3);
+}
+
+.sim-key-pant.on::after { background: #ffe9a0; box-shadow: 0 0 7px #ffe9a0; }
+
+/* «Разные кнопки» пульта: синие, как на образце */
+.sim-key-blue {
+    background: linear-gradient(180deg, #2e4a66, #1d3247);
+    border-color: #4a7ba6;
+    color: #d6e8fa;
 }
 
 /* Скоростемер: как в реальной кабине, справа сверху */
@@ -474,10 +504,42 @@
 .lamp.on-blue { background: #6ea8ff; box-shadow: 0 0 8px #6ea8ff; border-color: #6ea8ff; }
 .lamp.on-red { background: #ff5d5d; box-shadow: 0 0 8px #ff5d5d; border-color: #ff5d5d; }
 
+/* Пульт: слева тяга и реверсор, справа кран и РБМ, снизу ряд кнопок */
 .sim-controls {
+    display: grid;
+    grid-template-columns: minmax(0, 1.15fr) minmax(150px, 0.85fr);
+    gap: 14px;
+    align-items: stretch;
+}
+
+.sim-zone {
     display: flex;
     flex-direction: column;
     gap: 14px;
+    min-width: 0;
+}
+
+.sim-block-wide {
+    grid-column: 1 / -1;
+}
+
+.sim-block-crane {
+    text-align: center;
+}
+
+.crane-range {
+    display: block;
+    width: 40px;
+    height: 172px;
+    margin: 6px auto 8px;
+    appearance: slider-vertical;
+    writing-mode: vertical-lr;
+    direction: rtl;
+    accent-color: #ff5d5d;
+}
+
+.sim-block-rbm .sim-block-title {
+    margin-bottom: 8px;
 }
 
 .sim-block-title {
@@ -531,6 +593,8 @@
 }
 
 .sim-key:active { transform: translateY(1px); }
+
+.sim-key:disabled { opacity: 0.55; cursor: default; }
 
 .sim-key.on {
     background: linear-gradient(180deg, #35652a, #24471c);
@@ -626,15 +690,9 @@
     font-variant-numeric: tabular-nums;
 }
 
-#brakeRange {
-    width: 100%;
-    accent-color: #ff5d5d;
-    height: 24px;
-}
-
 .sim-keys {
     display: grid;
-    grid-template-columns: repeat(2, 1fr);
+    grid-template-columns: repeat(3, 1fr);
     gap: 8px;
 }
 
@@ -668,8 +726,17 @@
     }
 }
 
+@media (max-width: 640px) {
+    .sim-controls {
+        grid-template-columns: 1fr;
+    }
+    .crane-range {
+        height: 150px;
+    }
+}
+
 @media (max-width: 520px) {
     .sim-gauges { flex-wrap: wrap; }
-    .sim-keys { grid-template-columns: 1fr; }
+    .sim-keys { grid-template-columns: repeat(2, 1fr); }
     .wheel-row { flex-wrap: wrap; }
 }
