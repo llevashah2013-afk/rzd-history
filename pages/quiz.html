@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Викторина по железным дорогам</title>
+    <meta name="description" content="Проверь себя: 10 случайных вопросов о локомотивах РЖД по данным каталога сайта — фото, скорости, годы, заводы.">
+    <link rel="icon" type="image/svg+xml" href="../assets/favicon.svg">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="../style.css">
+    <link rel="stylesheet" href="pages.css">
+</head>
+<body>
+    <a class="skip-link" href="#content">К основному содержанию</a>
+
+    <header class="site-header">
+        <div class="container header-inner">
+            <a class="logo" href="../index.html" aria-label="На главную">
+                <svg class="logo-icon" viewBox="0 0 48 48" aria-hidden="true">
+                    <circle cx="24" cy="24" r="23" class="logo-ring"/>
+                    <rect x="13" y="14" width="22" height="16" rx="3" class="logo-body"/>
+                    <rect x="15" y="18" width="7" height="5" rx="1" class="logo-window"/>
+                    <rect x="26" y="18" width="7" height="5" rx="1" class="logo-window"/>
+                    <path d="M17 30h14M19 33h10" class="logo-rails"/>
+                </svg>
+                <span class="logo-text">Железные дороги России</span>
+            </a>
+            <button class="burger" id="burgerBtn" aria-label="Открыть меню" aria-expanded="false">
+                <span></span><span></span><span></span>
+            </button>
+            <nav class="site-nav" id="siteNav" aria-label="Главное меню">
+                <a href="../index.html" class="nav-link">Главная</a>
+                <a href="history.html" class="nav-link">История</a>
+                <a href="locomotives.html" class="nav-link">Локомотивы</a>
+                <a href="models3d.html" class="nav-link">3D-модели</a>
+                <a href="evolution.html" class="nav-link">От старых к новым</a>
+                <a href="children-railways.html" class="nav-link">Детские ЖД</a>
+                <a href="gallery.html" class="nav-link">Галереи</a>
+                <a href="quiz.html" class="nav-link active">Викторины</a>
+                <a href="dictionary.html" class="nav-link">Словарь</a>
+                <a href="map.html" class="nav-link">Карта</a>
+            </nav>
+            <div class="header-actions">
+                <button class="icon-btn" id="searchBtn" aria-label="Поиск по сайту">
+                    <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4.2-4.2"/></svg>
+                </button>
+                <button class="icon-btn" id="themeToggle" aria-label="Переключить тему">
+                    <svg class="icon-sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="5"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.5 4.5l2 2M17.5 17.5l2 2M19.5 4.5l-2 2M6.5 17.5l-2 2"/></svg>
+                    <svg class="icon-moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8.5 8.5 0 1 1 9.5 4a7 7 0 0 0 10.5 10.5z"/></svg>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <div class="search-overlay" id="searchOverlay" hidden>
+        <div class="search-panel glass">
+            <div class="search-row">
+                <input type="search" id="searchInput" placeholder="Поиск по локомотивам и разделам…" autocomplete="off">
+                <button class="btn-ghost" id="searchClose" aria-label="Закрыть поиск">Закрыть</button>
+            </div>
+            <ul class="search-results" id="searchResults"></ul>
+        </div>
+    </div>
+
+    <main id="content">
+        <section class="page-hero">
+            <div class="container">
+                <p class="crumbs"><a href="../index.html">Главная</a> / Викторины</p>
+                <h1 class="page-title">Викторина</h1>
+                <p class="page-sub">Проверь, что ты запомнил. В раунде 10 случайных вопросов, все ответы — из базы каталога сайта: фотографии, скорости, годы выпуска, заводы-изготовители.</p>
+                <div class="notice-3d">
+                    <span><strong>Честно о викторинах:</strong> пока это один раунд из 10 вопросов. Уровни сложности и вопросы по ДЖД добавим позже.</span>
+                </div>
+            </div>
+        </section>
+
+        <section class="section" style="padding-top: 10px;">
+            <div class="container">
+                <div class="quiz-box glass" id="quizBox">
+                    <div id="quizIntro">
+                        <p class="quiz-q">Готов проверить себя? Вопросы собираются заново каждый раунд: фото, скорость, год выпуска, завод и тип тяги.</p>
+                        <button class="btn btn-primary" id="quizStart" type="button">Начать раунд</button>
+                    </div>
+                    <div id="quizGame" hidden>
+                        <p class="quiz-progress" id="quizProgress"></p>
+                        <figure class="quiz-photo-wrap" id="quizPhotoWrap" hidden><img id="quizPhoto" src="" alt=""></figure>
+                        <p class="quiz-q" id="quizQuestion"></p>
+                        <div class="quiz-options" id="quizOptions"></div>
+                        <p class="quiz-feedback" id="quizFeedback"></p>
+                        <button class="btn btn-primary" id="quizNext" type="button" hidden>Дальше →</button>
+                    </div>
+                    <div id="quizResult" hidden>
+                        <p class="quiz-score" id="quizScore"></p>
+                        <p class="quiz-q" id="quizVerdict"></p>
+                        <button class="btn btn-primary" id="quizAgain" type="button">Начать заново</button>
+                    </div>
+                </div>
+                <p class="era-sources">Все вопросы построены на данных каталога сайта (data/locomotives/*.json и data/photos.json). Если в вопросе про фотографию — смотри внимательно.</p>
+            </div>
+        </section>
+    </main>
+
+    <footer class="site-footer">
+        <div class="container footer-inner">
+            <div>
+                <p class="footer-title">История Российских железных дорог</p>
+                <p class="footer-note">Образовательный проект Qwaak. Факты сверены по надёжным источникам; авторы и лицензии фотографий указаны на месте их показа.</p>
+            </div>
+            <div>
+                <p class="footer-title">Навигация</p>
+                <nav class="footer-nav">
+                    <a href="history.html">История</a>
+                    <a href="locomotives.html">Локомотивы</a>
+                    <a href="children-railways.html">Детские ЖД</a>
+                </nav>
+            </div>
+            <p class="footer-copy">© <span id="yearNow"></span> Qwaak. Соблюдение авторских прав на фотографии — приоритет проекта.</p>
+        </div>
+    </footer>
+
+    <button class="scroll-top" id="scrollTop" aria-label="Наверх" hidden>
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 19V6M6 12l6-6 6 6"/></svg>
+    </button>
+
+    <script src="../script.js"></script>
+    <script src="quiz.js"></script>
+</body>
+</html>
