@@ -1,0 +1,179 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Детские железные дороги России — история и устройство</title>
+    <meta name="description" content="Что такое детская железная дорога: первая в мире (Тбилиси, 1935), первая в России — Красноярская (1936). Как устроена работа юных железнодорожников.">
+    <link rel="icon" type="image/svg+xml" href="../assets/favicon.svg">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="../style.css">
+    <link rel="stylesheet" href="pages.css">
+</head>
+<body>
+    <a class="skip-link" href="#content">К основному содержанию</a>
+
+    <header class="site-header">
+        <div class="container header-inner">
+            <a class="logo" href="../index.html" aria-label="На главную">
+                <svg class="logo-icon" viewBox="0 0 48 48" aria-hidden="true">
+                    <circle cx="24" cy="24" r="23" class="logo-ring"/>
+                    <rect x="13" y="14" width="22" height="16" rx="3" class="logo-body"/>
+                    <rect x="15" y="18" width="7" height="5" rx="1" class="logo-window"/>
+                    <rect x="26" y="18" width="7" height="5" rx="1" class="logo-window"/>
+                    <path d="M17 30h14M19 33h10" class="logo-rails"/>
+                </svg>
+                <span class="logo-text">Железные дороги России</span>
+            </a>
+            <button class="burger" id="burgerBtn" aria-label="Открыть меню" aria-expanded="false">
+                <span></span><span></span><span></span>
+            </button>
+            <nav class="site-nav" id="siteNav" aria-label="Главное меню">
+                <a href="../index.html" class="nav-link">Главная</a>
+                <a href="history.html" class="nav-link">История</a>
+                <a href="locomotives.html" class="nav-link">Локомотивы</a>
+                <a href="models3d.html" class="nav-link">3D-модели</a>
+                <a href="evolution.html" class="nav-link">От старых к новым</a>
+                <a href="children-railways.html" class="nav-link active">Детские ЖД</a>
+                <a href="gallery.html" class="nav-link">Галереи</a>
+                <a href="quiz.html" class="nav-link">Викторины</a>
+                <a href="dictionary.html" class="nav-link">Словарь</a>
+                <a href="map.html" class="nav-link">Карта</a>
+            </nav>
+            <div class="header-actions">
+                <button class="icon-btn" id="searchBtn" aria-label="Поиск по сайту">
+                    <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4.2-4.2"/></svg>
+                </button>
+                <button class="icon-btn" id="themeToggle" aria-label="Переключить тему">
+                    <svg class="icon-sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="5"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.5 4.5l2 2M17.5 17.5l2 2M19.5 4.5l-2 2M6.5 17.5l-2 2"/></svg>
+                    <svg class="icon-moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8.5 8.5 0 1 1 9.5 4a7 7 0 0 0 10.5 10.5z"/></svg>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <div class="search-overlay" id="searchOverlay" hidden>
+        <div class="search-panel glass">
+            <div class="search-row">
+                <input type="search" id="searchInput" placeholder="Поиск по локомотивам и разделам…" autocomplete="off">
+                <button class="btn-ghost" id="searchClose" aria-label="Закрыть поиск">Закрыть</button>
+            </div>
+            <ul class="search-results" id="searchResults"></ul>
+        </div>
+    </div>
+
+    <main id="content">
+        <section class="page-hero">
+            <div class="container">
+                <p class="crumbs"><a href="../index.html">Главная</a> / Детские ЖД</p>
+                <h1 class="page-title">Детские железные дороги</h1>
+                <p class="page-sub">Настоящие маленькие железные дороги, где должности машиниста, дежурного по станции и осмотрщика занимают школьники. История, устройство и — отдельно — первая в России ДЖД, которая работает в Красноярске.</p>
+            </div>
+        </section>
+
+        <section class="section" style="padding-top: 10px;">
+            <div class="container">
+                <div class="era-highlights glass" style="padding: 16px; border-radius: 18px;">
+                    <div class="hi"><b>25</b><span>ДЖД действуют в России</span></div>
+                    <div class="hi"><b>≈100 км</b><span>общая длина путей</span></div>
+                    <div class="hi"><b>80</b><span>локомотивов на малых дорогах</span></div>
+                    <div class="hi"><b>200+</b><span>вагонов</span></div>
+                </div>
+
+                <details class="era-card glass" id="about" open>
+                    <summary>
+                        <span class="era-year">«Что»</span>
+                        <span class="era-title">Что такое детская железная дорога<small>настоящий поезд, но обязанности — детские</small></span>
+                    </summary>
+                    <div class="era-body">
+                        <p class="era-text">Детская железная дорога (ДЖД), или малая железная дорога, — это настоящая дорога уменьшенного формата с настоящими поездами: рельсы, станции, светофоры и депо. Отличие в том, что на рабочих местах — школьники. Под руководством инструкторов ребята водят поезда, дежурят на станциях, работают осмотрщиками, объявляют остановки, а взрослые страхуют безопасность.</p>
+                        <ul class="era-facts">
+                            <li>В России сейчас действует 25 ДЖД; 26-я строится в Перми.</li>
+                            <li>Все ДЖД входят в структуру РЖД — объединены с 15 «большими» дорогами сети.</li>
+                            <li>Учебный год — теория (октябрь–май), летний сезон — практика на линии.</li>
+                            <li>По данным РЖД, от 60 до 80% выпускников ДЖД продолжают учиться в транспортных колледжах.</li>
+                        </ul>
+                    </div>
+                </details>
+
+                <details class="era-card glass" id="history">
+                    <summary>
+                        <span class="era-year">1932–1940</span>
+                        <span class="era-title">Как появились первые ДЖД<small>от паркового аттракциона к учебным дорогам</small></span>
+                    </summary>
+                    <div class="era-body">
+                        <p class="era-text">Началось всё с малого: в 1932 году в московском парке Горького заработала электрифицированная детская дорога-аттракцион длиной около 528 метров — красивая, но ещё не учебная. Первой типовой ДЖД в мире стала тбилисская: её открыли 24 июня 1935 года в парке имени Орджоникидзе, и в первый день поезд совершил 37 рейсов.</p>
+                        <p class="era-text">Идею быстро подхватили. В 1936 году в посёлке Кратово под Москвой школьники сами строили Малую Московско-Рязанскую дорогу: к 7 ноября 1936-го уложили 2300 метров пути, а движение поездов открыли весной 1937 года. К 1940 году ДЖД работали уже в нескольких городах: открылись Малая Забайкальская в Свободном (11,6 км — самая длинная в СССР), Ростовская и Малая Южная (Харьковская) дороги. До войны сдали 15 ДЖД, из них 6 — в РСФСР.</p>
+                    </div>
+                </details>
+
+                <details class="era-card glass" id="krsk" open>
+                    <summary>
+                        <span class="era-year">1936</span>
+                        <span class="era-title">Красноярская ДЖД — первая в России<small>наша местная, в Центральном парке</small></span>
+                    </summary>
+                    <div class="era-body">
+                        <div class="era-highlights">
+                            <div class="hi"><b>1.08.1936</b><span>день открытия</span></div>
+                            <div class="hi"><b>305 → 508 мм</b><span>ширина колеи</span></div>
+                            <div class="hi"><b>816 → 1300 м</b><span>длина линии</span></div>
+                            <div class="hi"><b>7000+</b><span>выпускников за 90 лет</span></div>
+                        </div>
+                        <p class="era-text">1 августа 1936 года в Центральном парке Красноярска открылась первая в России детская железная дорога — вторая в СССР после тбилисской. Первый паровоз для неё собрали своими руками ученики фабрично-заводского училища красноярского паровозовагоноремонтного завода: это была действующая модель паровоза СУ в масштабе 1/5 — весом всего 1,5 тонны и с колеёй 305 мм. Он отработал на линии до 1961 года, и сейчас стоит на пьедестале в Центральном парке.</p>
+                        <p class="era-text">В 1961 году дорогу реконструировали: колею расширили до 508 мм (рельсы взяли с шахт Кузбасса), а локомотивы стали строить на автомобильных агрегатах — например, мотовоз «Юность» на базе «Москвича-401». В 2006–2007 годах линию снова перестроили: вместо старых станций «Счастливое детство» («Тупиковая») и «Первомайская» появились станция «Юбилейная» и платформа «Мечта», длина выросла до 1300 метров. Красноярская ДЖД — единственная в стране нетиповая дорога: здесь почти всё оборудование и вагоны делают эксклюзивно, в депо дороги.</p>
+                        <ul class="era-facts">
+                            <li>Открыта 1 августа 1936 года — первая в России, вторая в СССР.</li>
+                            <li>Расположена в Центральном парке Красноярска (парк имени Горького).</li>
+                            <li>Колея: 305 мм до 1961 года, 508 мм — сейчас.</li>
+                            <li>Длина: 816 м до 2007 года, 1300 м — сейчас.</li>
+                            <li>Станции: «Юбилейная» и платформа «Мечта» (после 2007 года).</li>
+                            <li>Ежегодно на дороге работают около 120 юных железнодорожников; всего подготовлено более 7000 выпускников.</li>
+                        </ul>
+                    </div>
+                </details>
+
+                <details class="era-card glass" id="jobs">
+                    <summary>
+                        <span class="era-year">«Кем»</span>
+                        <span class="era-title">Кем работают юные железнодорожники<small>настоящие должности на настоящем поезде</small></span>
+                    </summary>
+                    <div class="era-body">
+                        <p class="era-text">Сезон на ДЖД строится как настоящий рабочий график. Ребята проходят обучение и сдают экзамены, после чего занимают должности: машинист и помощник машиниста, дежурный по станции, стрелочник, осмотрщик, диктор-объявляющий, работники билетной кассы и вокзала. Руководят поездами и станциями сами школьники — инструкторы только контролируют безопасность.</p>
+                        <ul class="era-facts">
+                            <li>Обучение — с октября по май (теория), практика — летом, во время движения поездов.</li>
+                            <li>Всего на ДЖД России обучением школьников занимаются около 450 специалистов РЖД.</li>
+                            <li>Красноярская ДЖД — в Центральном парке: можно прийти на экскурсию и посмотреть, как это устроено.</li>
+                        </ul>
+                    </div>
+                </details>
+
+                <p class="era-sources">Источники: Ведомости (история первых ДЖД), Коммерсантъ «90 лет детским железным дорогам», сайт Красноярской ДЖД (dzdkry.rzd.ru), газета «Гудок», портал РЖД «Пассажирам», РБК Life. Проверено 31.12.2026.</p>
+            </div>
+        </section>
+    </main>
+
+    <footer class="site-footer">
+        <div class="container footer-inner">
+            <div>
+                <p class="footer-title">История Российских железных дорог</p>
+                <p class="footer-note">Образовательный проект Qwaak. Факты сверены по надёжным источникам; авторы и лицензии фотографий указаны на месте их показа.</p>
+            </div>
+            <div>
+                <p class="footer-title">Навигация</p>
+                <nav class="footer-nav">
+                    <a href="history.html">История</a>
+                    <a href="locomotives.html">Локомотивы</a>
+                    <a href="children-railways.html">Детские ЖД</a>
+                </nav>
+            </div>
+            <p class="footer-copy">© <span id="yearNow"></span> Qwaak. Соблюдение авторских прав на фотографии — приоритет проекта.</p>
+        </div>
+    </footer>
+
+    <button class="scroll-top" id="scrollTop" aria-label="Наверх" hidden>
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 19V6M6 12l6-6 6 6"/></svg>
+    </button>
+
+    <script src="../script.js"></script>
+</body>
+</html>
