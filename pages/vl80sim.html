@@ -4,7 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Симулятор управления ВЛ-80 — играй машинистом</title>
-    <meta name="description" content="Интерактивный симулятор кабины ВЛ-80: штурвал контроллера, реверсор, пантографы, главный выключатель, кран машиниста, тифон и вид в лобовое стекло. Учебная игра проекта.">
+    <meta name="description" content="Интерактивный симулятор кабины ВЛ-80: штурвал контроллера, реверсор, пантографы, главный выключатель, кран машиниста и тифон. Учебная игра проекта.">
     <link rel="icon" type="image/svg+xml" href="../assets/favicon.svg">
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;800&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="../style.css">
@@ -80,7 +80,7 @@
             <div class="container">
                 <div class="sim-layout">
                     <div class="sim-cab glass">
-                        <canvas id="simView" aria-label="Вид из кабины ВЛ-80 на путь"></canvas>
+                        <p class="sim-panel-title">Навигация</p>
                         <div class="sim-hud">
                             <p class="sim-task" id="taskText"></p>
                             <p class="sim-status" id="statusText"></p>
@@ -202,5 +202,7 @@
     <script src="../script.js"></script>
     <script src="simaudio.js"></script>
     <script src="vl80sim.js"></script>
+    <script src="simtutor.js"></script>
+    <script src="simdash.js"></script>
 </body>
 </html>
