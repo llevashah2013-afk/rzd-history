@@ -9,6 +9,7 @@ window.SECTIONS = [
     { href: "pages/history.html", title: "История железных дорог", text: "8 эпох от первых дорог Российской империи до современных РЖД.", icon: "<svg viewBox='0 0 24 24'><path d='M4 19h16M4 15h10M4 11h13M4 7h8'/></svg>" },
     { href: "pages/locomotives.html", title: "Каталог локомотивов", text: "24 серии: электровозы, тепловозы и электропоезда с историей и ТТХ.", icon: "<svg viewBox='0 0 24 24'><rect x='3' y='10' width='15' height='7' rx='2'/><circle cx='8' cy='19' r='1.5'/><circle cx='13' cy='19' r='1.5'/><path d='M18 13h3v4h-3M6 10V7h6v3'/></svg>" },
     { href: "pages/models3d.html", title: "3D-модели", text: "Витрина Three.js: настоящие GLB-модели из интернета, вращение, зум, загрузка своих файлов.", icon: "<svg viewBox='0 0 24 24'><path d='M12 3l8 4.5v9L12 21l-8-4.5v-9z'/><path d='M12 12l8-4.5M12 12L4 7.5M12 12v9'/></svg>" },
+    { href: "pages/vl80sim.html", title: "Симулятор ВЛ-80", text: "Игра-кабина: штурвал, реверсор, пантографы, ГВ и тифон — доведи поезд до станции.", icon: "<svg viewBox='0 0 24 24'><circle cx='12' cy='13' r='8'/><path d='M12 13l3.5-3.5M12 3v2M5 21h14'/></svg>" },
     { href: "pages/evolution.html", title: "От старых к новым", text: "Эволюция тяги: ВЛ60, ВЛ80, ЭР1, ЭД4 и современные машины.", icon: "<svg viewBox='0 0 24 24'><path d='M4 17l6-6 4 4 6-8'/><path d='M20 7v5h-5'/></svg>" },
     { href: "pages/children-railways.html", title: "Детские железные дороги", text: "Что такое ДЖД, как появились первые дороги и чем славится Красноярская.", icon: "<svg viewBox='0 0 24 24'><path d='M12 3a7 7 0 0 1 7 7c0 5-7 11-7 11S5 15 5 10a7 7 0 0 1 7-7z'/><circle cx='12' cy='10' r='2.5'/></svg>" },
     { href: "pages/gallery.html", title: "Фотогалереи", text: "Фото 19 серий с фильтрами, подписями и лайтбоксом. Галерея ДЖД появится позже.", icon: "<svg viewBox='0 0 24 24'><rect x='3' y='5' width='18' height='14' rx='2'/><circle cx='8.5' cy='10' r='1.5'/><path d='M21 16l-5-5-4 4-2-2-7 6'/></svg>" },
@@ -34,6 +35,7 @@ window.LOCO_FILES = [
 window.CATEGORY_TITLES = { electric: "Электровоз", diesel: "Тепловоз", emu: "Электропоезд" };
 
 window.UPDATES = [
+    { date: "01.01.2027", text: "Новый раздел — «Симулятор ВЛ-80»: играй машинистом восьмиосного электровоза. Пантограф, главный выключатель, реверсор, штурвал контроллера, кран машиниста, тифон и вид в лобовое стекло." },
     { date: "31.12.2026", text: "Снег исправлен: теперь он идёт всегда, пока включён зимний режим в настройках, и больше не прячется из-за настроек анимаций телефона." },
     { date: "31.12.2026", text: "3D-витрина: настоящие GLB-модели из открытой библиотеки (электровоз, тепловоз, скоростной поезд) — модели Kenney/Quaternius под лицензией CC0, взяты через репозиторий mint.gg. Если модель не подгрузилась, витрина покажет схематичную сцену." },
     { date: "31.12.2026", text: "Зимний режим теперь можно выключить в настройках (шестерёнка в шапке): тумблер «Зимний режим (снег)»." },
@@ -122,6 +124,17 @@ function initTheme() {
         document.documentElement.setAttribute("data-theme", next);
         storeSet("rzd-theme", next);
     });
+}
+
+/* Ссылка «Симулятор» в меню всех страниц — добавляем программно */
+function ensureSimLink() {
+    const nav = document.getElementById("siteNav");
+    if (!nav || nav.querySelector("a[href$='vl80sim.html']")) return;
+    const link = document.createElement("a");
+    link.href = BASE + "pages/vl80sim.html";
+    link.className = "nav-link";
+    link.textContent = "Симулятор";
+    nav.insertBefore(link, nav.firstChild);
 }
 
 function initBurger() {
@@ -372,6 +385,7 @@ function initGlassCursor() {
 (function boot() {
     const y = document.getElementById("yearNow");
     if (y) y.textContent = new Date().getFullYear();
+    ensureSimLink();
     initTheme(); initBurger(); initReveal(); initScrollTop(); initGlassSettings(); initGlassCursor(); initWinter();
     if (document.getElementById("sectionsGrid")) renderSections();
     if (document.getElementById("updatesList")) renderUpdates();
