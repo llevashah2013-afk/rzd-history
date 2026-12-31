@@ -134,7 +134,6 @@
   window.SimCab = {
     draw: function (ctx, st, W, H, dpr, horizon, time) {
       const ceilH = H * 0.11;
-      /* потолок с решётками и плафоном */
       ctx.fillStyle = "#23262b";
       ctx.fillRect(0, 0, W, ceilH);
       noiseOver(ctx, 0, 0, W, ceilH);
@@ -154,7 +153,6 @@
       ctx.fillRect(W * 0.44, ceilH * 0.2, W * 0.12, ceilH * 0.6);
       ctx.fillStyle = "rgba(255,248,225,0.14)";
       ctx.fillRect(W * 0.445, ceilH * 0.22, W * 0.11, ceilH * 0.56);
-      /* солнцезащитная шторка */
       const shH = H * 0.03;
       const sh = ctx.createLinearGradient(0, ceilH, 0, ceilH + shH);
       sh.addColorStop(0, "#39503e");
@@ -166,14 +164,12 @@
       shd.addColorStop(1, "rgba(0,0,0,0)");
       ctx.fillStyle = shd;
       ctx.fillRect(0, ceilH + shH, W, 9 * dpr);
-      /* центральная стойка лобового */
       const postG = ctx.createLinearGradient(W / 2 - 6 * dpr, 0, W / 2 + 6 * dpr, 0);
       postG.addColorStop(0, "#171a1e");
       postG.addColorStop(0.5, "#3a3f46");
       postG.addColorStop(1, "#171a1e");
       ctx.fillStyle = postG;
       ctx.fillRect(W / 2 - 5 * dpr, ceilH + shH, 10 * dpr, H * 0.8 - (ceilH + shH));
-      /* боковые стойки */
       const side = W * 0.09, botH = H * 0.28;
       ctx.fillStyle = "#1a1d22";
       poly(ctx, [[0, 0], [side * 0.9, 0], [side + 8 * dpr, H - botH], [0, H - botH]]);
@@ -181,11 +177,10 @@
       ctx.fillStyle = "rgba(255,255,255,0.05)";
       poly(ctx, [[side * 0.72, 0], [side * 0.9, 0], [side + 8 * dpr, H - botH], [side * 0.86, H - botH]]);
       poly(ctx, [[W - side * 0.72, 0], [W - side * 0.9, 0], [W - side - 8 * dpr, H - botH], [W - side * 0.86, H - botH]]);
-      /* боковые окна с форточками */
       for (const fl of [1, -1]) {
         const edge = fl === 1 ? side + 8 * dpr : W - side - 8 * dpr;
-        const wx0 = edge, wx1 = edge + fl * W * 0.035;
-        const xa = Math.min(wx0, wx1), xb = Math.max(wx0, wx1);
+        const wx1 = edge + fl * W * 0.035;
+        const xa = Math.min(edge, wx1), xb = Math.max(edge, wx1);
         const winG = ctx.createLinearGradient(0, H * 0.16, 0, H * 0.62);
         winG.addColorStop(0, "rgba(60,80,100,0.5)");
         winG.addColorStop(1, "#1a2026");
@@ -199,31 +194,26 @@
         ctx.fillStyle = "#3a3f46";
         ctx.fillRect(xa + (xb - xa) / 2 - 2 * dpr, H * 0.5, 4 * dpr, H * 0.055);
       }
-      /* пульт: наклонная полка */
       const sTop = W * 0.13, sBot = W * 0.07;
-      const shelfG = ctx.createLinearGradient(0, shelfY0 = H * 0.72, 0, H * 0.83);
+      const shelfG = ctx.createLinearGradient(0, H * 0.72, 0, H * 0.83);
       shelfG.addColorStop(0, "#9aa39a");
       shelfG.addColorStop(1, "#788076");
       ctx.fillStyle = shelfG;
       poly(ctx, [[sTop, H * 0.72], [W - sTop, H * 0.72], [W - sBot, H * 0.83], [sBot, H * 0.83]]);
       noiseOver(ctx, 0, H * 0.72, W, H * 0.11);
-      /* вертикальная стенка пульта */
       const wallG = ctx.createLinearGradient(0, H * 0.83, 0, H);
       wallG.addColorStop(0, "#757c74");
       wallG.addColorStop(1, "#565c56");
       ctx.fillStyle = wallG;
       poly(ctx, [[sBot * 0.9, H * 0.83], [W - sBot * 0.9, H * 0.83], [W, H], [0, H]]);
       noiseOver(ctx, 0, H * 0.83, W, H * 0.17);
-      /* тень между полкой и стенкой */
       ctx.fillStyle = "rgba(0,0,0,0.3)";
       ctx.fillRect(sBot * 0.9, H * 0.83, W - sBot * 1.8, 3 * dpr);
-      /* потёртости на полке */
       ctx.strokeStyle = "rgba(255,255,255,0.07)";
       ctx.lineWidth = 3 * dpr;
       ctx.beginPath();
       ctx.arc(W * 0.5, H * 0.95, H * 0.3, Math.PI * 1.15, Math.PI * 1.85);
       ctx.stroke();
-      /* приборы: вольтметр, амперметр, манометры */
       const gy = H * 0.785, gr = H * 0.036;
       const hasTraction = st.gv && (st.pantR || st.pantF) && st.pos > 0;
       const ampFrac = hasTraction ? Math.min(1, 0.12 + st.pos / 38) : 0.02;
@@ -231,25 +221,19 @@
       gauge(ctx, W * 0.32, gy, gr, 0.55 + vk, "кВ");
       gauge(ctx, W * 0.5, gy - gr * 0.25, gr * 1.25, ampFrac, "А");
       gauge(ctx, W * 0.68, gy, gr, 0.45 - vk, "кгс");
-      /* тумблеры */
       for (let k = 0; k < 7; k++) {
         toggle(ctx, W * (0.2 + k * 0.1), H * 0.818, ((k * 7 + Math.floor(st.pos)) % 2) === 0);
       }
-      /* лампы сигнализации */
       lampDot(ctx, W * 0.86, H * 0.785, 2.6 * dpr, hasTraction, "#7ee08a");
       lampDot(ctx, W * 0.86, H * 0.815, 2.6 * dpr, st.gv && (st.pantR || st.pantF), "#e0c67e");
       lampDot(ctx, W * 0.86, H * 0.845, 2.6 * dpr, st.brake > 50, "#e07e7e");
-      /* кран машиниста (слева) */
       brakeLever(ctx, W * 0.12, H * 0.97, H * 0.11, st.brake);
-      /* штурвал контроллера (справа) */
       controllerWheel(ctx, W * 0.78, H * 0.93, H * 0.085, st.pos);
-      /* блик солнца на стекле */
       const gl = ctx.createRadialGradient(W * 0.8, H * 0.2, 4, W * 0.8, H * 0.2, W * 0.22);
       gl.addColorStop(0, "rgba(255,240,210,0.1)");
       gl.addColorStop(1, "rgba(255,240,210,0)");
       ctx.fillStyle = gl;
       ctx.fillRect(0, 0, W, H);
-      /* виньетка */
       const vg = ctx.createRadialGradient(W / 2, H * 0.45, H * 0.3, W / 2, H * 0.45, W * 0.75);
       vg.addColorStop(0, "rgba(0,0,0,0)");
       vg.addColorStop(1, "rgba(0,0,0,0.3)");
