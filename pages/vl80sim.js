@@ -1,9 +1,9 @@
-/* Симулятор управления ВЛ-80 — учебная игра-кабина (v8).
+/* Симулятор управления ВЛ-80 — учебная игра-кабина (v9).
    Здесь — физика, HUD и управление. Звук: pages/simaudio.js.
    Спидометр и книжка руководства: pages/simdash.js, туториал с подсветкой кнопок:
-   pages/simtutor.js. Порядок запуска: пантограф -> БВ (готовность ~2 с) ->
-   реверсор -> тяга. Реалистичность: ЭПК-бдительность (РБМ) каждые 30-40 с в
-   движении и случайный пожар в двигательном отсеке (кнопка экстренного тушения). */
+   pages/simtutor.js. Пульт свёрстан по образцу: слева тяга и реверсор, справа кран
+   машиниста и РБМ, в центре ряд кнопок (включая песок и экстренное тушение).
+   Порядок запуска: пантограф -> БВ (готовность ~2 с) -> реверсор -> тяга. */
 "use strict";
 
 (function () {
@@ -50,15 +50,11 @@
     const lampPant = $("lampPant"), lampNet = $("lampNet"), lampTraction = $("lampTraction"), lampBrake = $("lampBrake");
     const wheel = $("wheel"), wheelFace = $("wheelFace");
     const brakeRange = $("brakeRange");
-    const btnPantR = $("btnPantR"), btnPantF = $("btnPantF"), btnGv = $("btnGv"), btnLight = $("btnLight"), btnHorn = $("btnHorn"), btnReset = $("btnReset");
+    const btnPantR = $("btnPantR"), btnPantF = $("btnPantF"), btnGv = $("btnGv"), btnLight = $("btnLight"), btnHorn = $("btnHorn"), btnSand = $("btnSand"), btnWeather = $("btnWeather"), btnRbm = $("btnRbm"), btnFire = $("btnFire"), btnReset = $("btnReset");
     const posUp = $("posUp"), posDown = $("posDown");
     const revBtns = document.querySelectorAll(".rev-btn");
 
-    /* ---------- кнопка погоды (создаётся динамически) ---------- */
-    const btnWeather = document.createElement("button");
-    btnWeather.id = "btnWeather";
-    btnWeather.className = (btnLight.className || "btn").replace("on-amber", "").trim() || "btn";
-    btnLight.parentNode.insertBefore(btnWeather, btnLight.nextSibling);
+    /* ---------- кнопка погоды ---------- */
     function setWeather(w) {
         st.weather = w;
         btnWeather.textContent = w === "rain" ? "Дождь: вкл" : "Дождь: выкл";
@@ -71,21 +67,10 @@
         setWeather(st.weather === "rain" ? "clear" : "rain");
     });
 
-    /* ---------- РБМ (бдительность) и кнопка экстренного тушения ---------- */
-    const btnRbm = document.createElement("button");
-    btnRbm.id = "btnRbm";
-    btnRbm.className = "sim-key sim-key-rbm";
-    btnRbm.textContent = "Бдительность (РБМ)";
+    /* ---------- РБМ (бдительность), экстренное тушение и песок (в HTML) ---------- */
     btnRbm.addEventListener("click", function () { SA.click(); pressRbm(); });
-    btnWeather.parentNode.appendChild(btnRbm);
-
-    const btnFire = document.createElement("button");
-    btnFire.id = "btnFire";
-    btnFire.className = "sim-key sim-key-fire";
-    btnFire.textContent = "Экстренное тушение отсека";
-    btnFire.hidden = true;
-    btnFire.addEventListener("click", function () { SA.click(); putOutFire(); });
-    btnWeather.parentNode.appendChild(btnFire);
+    btnFire.addEventListener("click", function () { if (!btnFire.disabled) { SA.click(); putOutFire(); } });
+    btnSand.addEventListener("click", function () { SA.click(); say("Песок под колёса подан."); });
 
     function buildTicks(g, n) {
         if (!g) return;
@@ -218,7 +203,7 @@
     function putOutFire() {
         if (!st.fireActive) return;
         st.fireActive = false;
-        btnFire.hidden = true;
+        btnFire.disabled = true;
         btnFire.classList.remove("on-red");
         say("Очаг потушен. Продолжай поездку — следи за приборами.");
     }
@@ -248,13 +233,13 @@
             st.fireActive = true;
             st.fireDone = true;
             st.fireUntil = t + 10000;
-            btnFire.hidden = false;
+            btnFire.disabled = false;
             say("ПОЖАР! Дым из двигательного отсека! Жми «Экстренное тушение отсека»!");
         }
         if (st.fireActive) {
             if (t > st.fireUntil) {
                 st.fireActive = false;
-                btnFire.hidden = true;
+                btnFire.disabled = true;
                 st.ended = true;
                 st.score = 0;
                 st.v = 0;
@@ -352,7 +337,7 @@
 
     btnLight.addEventListener("click", function () {
         st.light = !st.light;
-        btnLight.classList.toggle("on-amber", st.light);
+        btnLight.classList.toggle("on", st.light);
         SA.click();
         say(st.light ? "Прожектор включён." : "Прожектор выключен.");
     });
@@ -370,11 +355,11 @@
         st.netReady = false;
         st.rbmDue = 0; st.rbmWarned = false;
         st.fireNext = 0; st.fireActive = false; st.fireDone = false; st.fireUntil = 0;
-        btnFire.hidden = true; btnFire.classList.remove("on-red");
+        btnFire.disabled = true; btnFire.classList.remove("on-red");
         btnRbm.classList.remove("on-amber");
         brakeRange.value = "0";
         btnPantR.classList.remove("on"); btnPantF.classList.remove("on");
-        btnGv.classList.remove("on"); btnLight.classList.remove("on-amber");
+        btnGv.classList.remove("on"); btnLight.classList.remove("on");
         SA.hornStop(); SA.humOff(); SA.rollOff();
         setPos(0); updateRevButtons();
         say("Поездка сброшена. Подняй пантограф и включи главный выключатель.");
