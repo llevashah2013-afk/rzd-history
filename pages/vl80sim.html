@@ -118,43 +118,54 @@
                             <span class="lamp-wrap"><i class="lamp" id="lampBrake"></i>Тормоз</span>
                         </div>
                         <div class="sim-controls">
-                            <div class="sim-block">
-                                <p class="sim-block-title">Реверсор</p>
-                                <div class="sim-rev">
-                                    <button type="button" class="sim-key rev-btn" data-rev="r">Назад</button>
-                                    <button type="button" class="sim-key rev-btn on" data-rev="n">Нейтраль</button>
-                                    <button type="button" class="sim-key rev-btn" data-rev="f">Вперёд</button>
-                                </div>
-                            </div>
-                            <div class="sim-block">
-                                <p class="sim-block-title">Контроллер (штурвал)</p>
-                                <div class="wheel-row">
-                                    <div class="sim-wheel" id="wheel" title="Крути штурвал мышью или пальцем">
-                                        <div class="wheel-face" id="wheelFace">
-                                            <span class="wheel-handle"></span>
+                            <div class="sim-zone sim-zone-left">
+                                <div class="sim-block">
+                                    <p class="sim-block-title">Контроллер (рукоятка тяги)</p>
+                                    <div class="wheel-row">
+                                        <div class="sim-wheel" id="wheel" title="Крути штурвал мышью или пальцем">
+                                            <div class="wheel-face" id="wheelFace">
+                                                <span class="wheel-handle"></span>
+                                            </div>
+                                        </div>
+                                        <div class="wheel-side">
+                                            <button type="button" class="sim-key" id="posDown">− Позиция</button>
+                                            <button type="button" class="sim-key" id="posUp">+ Позиция</button>
+                                            <p class="wheel-pos" id="posLabel">Позиция: 0 (о)</p>
                                         </div>
                                     </div>
-                                    <div class="wheel-side">
-                                        <button type="button" class="sim-key" id="posDown">− Позиция</button>
-                                        <button type="button" class="sim-key" id="posUp">+ Позиция</button>
-                                        <p class="wheel-pos" id="posLabel">Позиция: 0 (о)</p>
+                                </div>
+                                <div class="sim-block">
+                                    <p class="sim-block-title">Реверсор</p>
+                                    <div class="sim-rev">
+                                        <button type="button" class="sim-key rev-btn" data-rev="r">Назад</button>
+                                        <button type="button" class="sim-key rev-btn on" data-rev="n">Нейтраль</button>
+                                        <button type="button" class="sim-key rev-btn" data-rev="f">Вперёд</button>
                                     </div>
                                 </div>
                             </div>
-                            <div class="sim-block">
-                                <label class="sim-block-title" for="brakeRange">Кран машиниста (тормоз)</label>
-                                <input type="range" id="brakeRange" min="0" max="100" step="5" value="0">
-                                <p class="sim-block-hint">0 — отпустить, 100 — экстренное торможение</p>
+                            <div class="sim-zone sim-zone-right">
+                                <div class="sim-block sim-block-crane">
+                                    <label class="sim-block-title" for="brakeRange">Кран машиниста</label>
+                                    <input type="range" id="brakeRange" class="crane-range" min="0" max="100" step="5" value="0">
+                                    <p class="sim-block-hint">Вниз — отпустить, вверх — экстренное торможение</p>
+                                </div>
+                                <div class="sim-block sim-block-rbm">
+                                    <p class="sim-block-title">Бдительность машиниста</p>
+                                    <button type="button" id="btnRbm" class="sim-key sim-key-rbm">Бдительность (РБМ)</button>
+                                </div>
                             </div>
-                            <div class="sim-block">
-                                <p class="sim-block-title">Кнопки и ключи</p>
+                            <div class="sim-block sim-block-wide">
+                                <p class="sim-block-title">Кнопки пульта</p>
                                 <div class="sim-keys">
-                                    <button type="button" class="sim-key" id="btnPantR">Пантограф задний</button>
-                                    <button type="button" class="sim-key" id="btnPantF">Пантограф передний</button>
-                                    <button type="button" class="sim-key" id="btnGv">Главный выключатель</button>
-                                    <button type="button" class="sim-key" id="btnLight">Прожектор</button>
-                                    <button type="button" class="sim-key sim-key-horn" id="btnHorn">Тифон (гудок)</button>
-                                    <button type="button" class="sim-key" id="btnReset">Сброс поездки</button>
+                                    <button type="button" class="sim-key sim-key-pant" id="btnPantR">Пантограф задний</button>
+                                    <button type="button" class="sim-key sim-key-pant" id="btnPantF">Пантограф передний</button>
+                                    <button type="button" class="sim-key sim-key-blue" id="btnGv">Главный выключатель</button>
+                                    <button type="button" class="sim-key sim-key-blue" id="btnLight">Буферный фонарь</button>
+                                    <button type="button" class="sim-key sim-key-blue sim-key-horn" id="btnHorn">Тифон (гудок)</button>
+                                    <button type="button" class="sim-key sim-key-blue" id="btnSand">Подача песка</button>
+                                    <button type="button" class="sim-key sim-key-blue" id="btnWeather">Дождь: вкл</button>
+                                    <button type="button" class="sim-key sim-key-fire" id="btnFire" disabled>Экстренное тушение отсека</button>
+                                    <button type="button" class="sim-key sim-key-blue" id="btnReset">Сброс поездки</button>
                                 </div>
                             </div>
                         </div>
@@ -166,12 +177,13 @@
                         <li>Подними любой пантограф — без него на электровозе нет питания.</li>
                         <li>Включи главный выключатель — загорится лампа «Сеть 25 кВ».</li>
                         <li>Переведи реверсор на «Вперёд» (делать это можно только когда поезд стоит).</li>
-                        <li>Отпусти тормоз: ползунок крана машиниста — влево, к 0.</li>
+                        <li>Отпусти тормоз: ползунок крана машиниста — вниз, к 0.</li>
                         <li>Крути штурвал: позиции М1–М4 — маневровые (медленно), Х5–Х33 — ходовые. На ПК можно стрелками ↑/↓.</li>
                         <li>Не превышай 110 км/ч — это конструктивная скорость ВЛ-80.</li>
+                        <li>Оранжевая кнопка «Бдительность» мигает каждые 30–40 секунд в движении — нажимай её или клавишу B.</li>
                         <li>Перед станцией «Луговая» тормози краном и остановись в створе — чем точнее, тем больше очков.</li>
                     </ol>
-                    <p class="sim-help-keys">Клавиши: ↑/↓ — позиция контроллера, Space — тифон (держи).</p>
+                    <p class="sim-help-keys">Клавиши: ↑/↓ — позиция контроллера, Space — тифон (держи), B — бдительность (РБМ).</p>
                 </div>
             </div>
         </section>
