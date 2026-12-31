@@ -5,7 +5,13 @@
 
 (function () {
     const SA = window.SimAudio;
-    const SV = window.SimView;
+    let SV = window.SimView;
+    if (!SV && document.getElementById("simView")) {
+        const tag = document.createElement("script");
+        tag.src = "simview.js";
+        document.head.appendChild(tag);
+    }
+    function useSV() { if (!SV) SV = window.SimView; return SV; }
 
     /* ---------- позиции контроллера ---------- */
     const POS_LABELS = ["0 (о)"];
@@ -26,7 +32,8 @@
         msg: "Подняй пантограф и включи главный выключатель.",
         passed: [], ended: false, score: null, lastJoint: -1
     };
-    if (SV) SV.setState(st);
+    const sv0 = useSV();
+    if (sv0) sv0.setState(st);
 
     /* ---------- DOM ---------- */
     const $ = function (id) { return document.getElementById(id); };
@@ -287,7 +294,8 @@
         last = now;
         step(dt);
         updateHud(dt);
-        if (SV) SV.draw(now);
+        const sv = useSV();
+        if (sv) sv.draw(now);
         requestAnimationFrame(loop);
     }
     requestAnimationFrame(loop);
