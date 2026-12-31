@@ -8,6 +8,7 @@
 window.SECTIONS = [
     { href: "pages/history.html", title: "История железных дорог", text: "8 эпох от первых дорог Российской империи до современных РЖД.", icon: "<svg viewBox='0 0 24 24'><path d='M4 19h16M4 15h10M4 11h13M4 7h8'/></svg>" },
     { href: "pages/locomotives.html", title: "Каталог локомотивов", text: "19 серий: электровозы, тепловозы и электропоезда с историей и ТТХ.", icon: "<svg viewBox='0 0 24 24'><rect x='3' y='10' width='15' height='7' rx='2'/><circle cx='8' cy='19' r='1.5'/><circle cx='13' cy='19' r='1.5'/><path d='M18 13h3v4h-3M6 10V7h6v3'/></svg>" },
+    { href: "pages/models3d.html", title: "3D-модели", text: "Витрина Three.js: вращение, зум, загрузка своих GLB/GLTF. Настоящие модели серий пока не добавлены — честно помечаем.", icon: "<svg viewBox='0 0 24 24'><path d='M12 3l8 4.5v9L12 21l-8-4.5v-9z'/><path d='M12 12l8-4.5M12 12L4 7.5M12 12v9'/></svg>" },
     { href: "pages/evolution.html", title: "От старых к новым", text: "Эволюция тяги: ВЛ60, ВЛ80, ЭР1, ЭД4 и современные машины.", icon: "<svg viewBox='0 0 24 24'><path d='M4 17l6-6 4 4 6-8'/><path d='M20 7v5h-5'/></svg>" },
     { href: "pages/children-railways.html", title: "Детские железные дороги", text: "От Калининграда до Дальнего Востока: история, карточки и карта ДЖД.", icon: "<svg viewBox='0 0 24 24'><path d='M12 3a7 7 0 0 1 7 7c0 5-7 11-7 11S5 15 5 10a7 7 0 0 1 7-7z'/><circle cx='12' cy='10' r='2.5'/></svg>" },
     { href: "pages/gallery.html", title: "Фотогалереи", text: "«Локомотивы РЖД» и «Локомотивы ДЖД» с фильтрами и лайтбоксом.", icon: "<svg viewBox='0 0 24 24'><rect x='3' y='5' width='18' height='14' rx='2'/><circle cx='8.5' cy='10' r='1.5'/><path d='M21 16l-5-5-4 4-2-2-7 6'/></svg>" },
@@ -31,8 +32,23 @@ window.CATEGORY_TITLES = { electric: "Электровоз", diesel: "Тепло
 
 window.UPDATES = [
     { date: "31.12.2026", text: "Создан проект: главная страница, дизайн, база данных 19 локомотивов." },
-    { date: "31.12.2026", text: "Добавлены страницы «История» (8 эпох с таймлайном) и «Каталог локомотивов» (19 серий, фильтры, ТТХ)." }
+    { date: "31.12.2026", text: "Добавлены страницы «История» (8 эпох с таймлайном) и «Каталог локомотивов» (19 серий, фильтры, ТТХ)." },
+    { date: "31.12.2026", text: "Добавлены реальные фотографии всех 19 серий (Wikimedia Commons, свободные лицензии, авторы указаны в подписях)." },
+    { date: "31.12.2026", text: "Открыта 3D-витрина на Three.js (вращение, зум, загрузка своих GLB/GLTF) и усилен эффект «жидкого стекла»." }
 ];
+
+/* Фото локомотивов: реальные снимки с Викисклада (свободные лицензии),
+   автор и лицензия указаны в подписях. Загружаются один раз и кешируются. */
+window.fetchPhotos = function () {
+    if (window.PHOTOS_CACHE) return Promise.resolve(window.PHOTOS_CACHE);
+    return fetch(BASE + "data/photos.json").then(function (r) {
+        if (!r.ok) throw new Error("data/photos.json — HTTP " + r.status);
+        return r.json();
+    }).then(function (data) {
+        window.PHOTOS_CACHE = data.photos || {};
+        return window.PHOTOS_CACHE;
+    });
+};
 
 /* Загрузка всех локомотивов. Категория определяется по файлу-источнику. */
 window.fetchLocos = function () {
@@ -46,7 +62,14 @@ window.fetchLocos = function () {
                 return item;
             });
         });
-    })).then(function (batches) { return batches.flat(); });
+    })).then(function (batches) {
+        const all = batches.flat();
+        /* Прикрепляем фото по id серии; если фото нет — карточка честно это покажет. */
+        return window.fetchPhotos().then(function (ph) {
+            all.forEach(function (item) { if (ph[item.id]) item.photo = ph[item.id]; });
+            return all;
+        });
+    });
 };
 
 function renderSections() {
@@ -68,7 +91,9 @@ async function renderPopularLocos() {
     try {
         const all = await fetchLocos();
         grid.innerHTML = ids.map(id => all.find(l => l.id === id)).filter(Boolean).map(loc =>
-            `<a class="loco-card glass" href="pages/locomotives.html#loco-${loc.id}"><span class="loco-chip chip-${loc.category}">${CATEGORY_TITLES[loc.category]}</span><h3>${loc.name}</h3><p class="loco-years">${loc.years} · ${loc.factory}</p><p>${loc.oneLine}</p></a>`
+            `<a class="loco-card glass" href="pages/locomotives.html#loco-${loc.id}">${loc.photo
+                ? `<figure class="loco-photo"><img src="${loc.photo.url}" alt="${loc.name}" loading="lazy"></figure>`
+                : `<figure class="loco-photo loco-photo-empty"><span>Фото серии пока не найдено</span></figure>`}<span class="loco-chip chip-${loc.category}">${CATEGORY_TITLES[loc.category]}</span><h3>${loc.name}</h3><p class="loco-years">${loc.years} · ${loc.factory}</p><p>${loc.oneLine}</p></a>`
         ).join("");
     } catch (err) {
         grid.innerHTML = `<p class="section-lead">Не удалось загрузить каталог (${err.message}). Если открыл файл напрямую, запусти сайт через GitHub Pages или локальный сервер — смотри README.</p>`;
@@ -130,3 +155,4 @@ function initScrollTop() {
     s.src = BASE + "search.js";
     document.body.appendChild(s);
 })();
+
