@@ -1,0 +1,184 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Карта дорог России — схема Транссиба и БАМа</title>
+    <meta name="description" content="Схематичная карта Транссиба и БАМа с кликабельными городами и фактами. Длины, даты и ключевые вехи обеих магистралей.">
+    <link rel="icon" type="image/svg+xml" href="../assets/favicon.svg">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="../style.css">
+    <link rel="stylesheet" href="pages.css">
+</head>
+<body>
+    <a class="skip-link" href="#content">К основному содержанию</a>
+
+    <header class="site-header">
+        <div class="container header-inner">
+            <a class="logo" href="../index.html" aria-label="На главную">
+                <svg class="logo-icon" viewBox="0 0 48 48" aria-hidden="true">
+                    <circle cx="24" cy="24" r="23" class="logo-ring"/>
+                    <rect x="13" y="14" width="22" height="16" rx="3" class="logo-body"/>
+                    <rect x="15" y="18" width="7" height="5" rx="1" class="logo-window"/>
+                    <rect x="26" y="18" width="7" height="5" rx="1" class="logo-window"/>
+                    <path d="M17 30h14M19 33h10" class="logo-rails"/>
+                </svg>
+                <span class="logo-text">Железные дороги России</span>
+            </a>
+            <button class="burger" id="burgerBtn" aria-label="Открыть меню" aria-expanded="false">
+                <span></span><span></span><span></span>
+            </button>
+            <nav class="site-nav" id="siteNav" aria-label="Главное меню">
+                <a href="../index.html" class="nav-link">Главная</a>
+                <a href="history.html" class="nav-link">История</a>
+                <a href="locomotives.html" class="nav-link">Локомотивы</a>
+                <a href="models3d.html" class="nav-link">3D-модели</a>
+                <a href="evolution.html" class="nav-link">От старых к новым</a>
+                <a href="children-railways.html" class="nav-link">Детские ЖД</a>
+                <a href="gallery.html" class="nav-link">Галереи</a>
+                <a href="quiz.html" class="nav-link">Викторины</a>
+                <a href="dictionary.html" class="nav-link">Словарь</a>
+                <a href="map.html" class="nav-link active">Карта</a>
+            </nav>
+            <div class="header-actions">
+                <button class="icon-btn" id="searchBtn" aria-label="Поиск по сайту">
+                    <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4.2-4.2"/></svg>
+                </button>
+                <button class="icon-btn" id="themeToggle" aria-label="Переключить тему">
+                    <svg class="icon-sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="5"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.5 4.5l2 2M17.5 17.5l2 2M19.5 4.5l-2 2M6.5 17.5l-2 2"/></svg>
+                    <svg class="icon-moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8.5 8.5 0 1 1 9.5 4a7 7 0 0 0 10.5 10.5z"/></svg>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <div class="search-overlay" id="searchOverlay" hidden>
+        <div class="search-panel glass">
+            <div class="search-row">
+                <input type="search" id="searchInput" placeholder="Поиск по локомотивам и разделам…" autocomplete="off">
+                <button class="btn-ghost" id="searchClose" aria-label="Закрыть поиск">Закрыть</button>
+            </div>
+            <ul class="search-results" id="searchResults"></ul>
+        </div>
+    </div>
+
+    <main id="content">
+        <section class="page-hero">
+            <div class="container">
+                <p class="crumbs"><a href="../index.html">Главная</a> / Карта</p>
+                <h1 class="page-title">Карта дорог России</h1>
+                <p class="page-sub">Схема двух легендарных магистралей: Транссиба — от Москвы до Владивостока — и БАМа, который идёт севернее Транссиба. Нажми на любой город — под схемой появится факт.</p>
+                <div class="notice-3d">
+                    <span><strong>Честно о карте:</strong> это схематичный рисунок, а не географическая карта. Города расставлены по порядку следования, но расстояния между ними не в масштабе.</span>
+                </div>
+            </div>
+        </section>
+
+        <section class="section" style="padding-top: 10px;">
+            <div class="container">
+                <div class="era-highlights glass" style="padding: 16px; border-radius: 18px;">
+                    <div class="hi"><b>9288,2 км</b><span>длина Транссиба</span></div>
+                    <div class="hi"><b>4287 км</b><span>длина БАМа</span></div>
+                    <div class="hi"><b>8</b><span>часовых поясов у Транссиба</span></div>
+                    <div class="hi"><b>1891–1916</b><span>строительство Транссиба</span></div>
+                </div>
+
+<svg class="map-svg" viewBox="0 0 960 520" role="img" aria-label="Схема Транссиба и БАМа">
+    <polyline class="map-line ts" points="60,330 215,330 268,330 328,330 395,330 452,330 515,330 612,330 652,330 702,330 852,330 920,330"/>
+    <polyline class="map-line bam" points="535,330 570,255 602,195 646,215 730,185 845,210 910,240"/>
+    <ellipse cx="628" cy="285" rx="26" ry="40" class="map-lake"/>
+    <text x="628" y="352" class="map-lake-label" text-anchor="middle">Байкал</text>
+    <text x="620" y="345" class="map-line-label">Транссиб</text>
+    <text x="700" y="160" class="map-line-label bam-label">БАМ</text>
+    <g class="map-city ts-city" data-id="msk" tabindex="0" role="button" aria-label="Москва" transform="translate(60,330)"><circle r="5.5"></circle><text y="-12">Москва</text></g>
+    <g class="map-city ts-city" data-id="perm" tabindex="0" role="button" aria-label="Пермь" transform="translate(215,330)"><circle r="5.5"></circle><text y="-12">Пермь</text></g>
+    <g class="map-city ts-city" data-id="ekb" tabindex="0" role="button" aria-label="Екатеринбург" transform="translate(268,330)"><circle r="5.5"></circle><text y="-12">Екатеринбург</text></g>
+    <g class="map-city ts-city" data-id="tyumen" tabindex="0" role="button" aria-label="Тюмень" transform="translate(328,330)"><circle r="5.5"></circle><text y="-12">Тюмень</text></g>
+    <g class="map-city ts-city" data-id="omsk" tabindex="0" role="button" aria-label="Омск" transform="translate(395,330)"><circle r="5.5"></circle><text y="-12">Омск</text></g>
+    <g class="map-city ts-city" data-id="novosib" tabindex="0" role="button" aria-label="Новосибирск" transform="translate(452,330)"><circle r="5.5"></circle><text y="-12">Новосибирск</text></g>
+    <g class="map-city ts-city" data-id="krsk" tabindex="0" role="button" aria-label="Красноярск" transform="translate(515,330)"><circle r="5.5"></circle><text y="-12">Красноярск</text></g>
+    <g class="map-city ts-city" data-id="irkutsk" tabindex="0" role="button" aria-label="Иркутск" transform="translate(612,330)"><circle r="5.5"></circle><text y="-12">Иркутск</text></g>
+    <g class="map-city ts-city" data-id="ulanude" tabindex="0" role="button" aria-label="Улан-Удэ" transform="translate(652,330)"><circle r="5.5"></circle><text y="-12">Улан-Удэ</text></g>
+    <g class="map-city ts-city" data-id="chita" tabindex="0" role="button" aria-label="Чита" transform="translate(702,330)"><circle r="5.5"></circle><text y="-12">Чита</text></g>
+    <g class="map-city ts-city" data-id="khabarovsk" tabindex="0" role="button" aria-label="Хабаровск" transform="translate(852,330)"><circle r="5.5"></circle><text text-anchor="end" y="-12">Хабаровск</text></g>
+    <g class="map-city ts-city" data-id="vladivostok" tabindex="0" role="button" aria-label="Владивосток" transform="translate(920,330)"><circle r="5.5"></circle><text text-anchor="end" y="-12">Владивосток</text></g>
+    <g class="map-city bam-city" data-id="taishet" tabindex="0" role="button" aria-label="Тайшет" transform="translate(535,330)"><circle r="5.5"></circle><text y="-12">Тайшет</text></g>
+    <g class="map-city bam-city" data-id="bratsk" tabindex="0" role="button" aria-label="Братск" transform="translate(570,255)"><circle r="5.5"></circle><text y="-12">Братск</text></g>
+    <g class="map-city bam-city" data-id="ustkut" tabindex="0" role="button" aria-label="Усть-Кут" transform="translate(602,195)"><circle r="5.5"></circle><text y="-12">Усть-Кут</text></g>
+    <g class="map-city bam-city" data-id="severbam" tabindex="0" role="button" aria-label="Северобайкальск" transform="translate(646,215)"><circle r="5.5"></circle><text y="-12">Северобайкальск</text></g>
+    <g class="map-city bam-city" data-id="tynda" tabindex="0" role="button" aria-label="Тында" transform="translate(730,185)"><circle r="5.5"></circle><text y="-12">Тында</text></g>
+    <g class="map-city bam-city" data-id="komsomolsk" tabindex="0" role="button" aria-label="Комсомольск-на-Амуре" transform="translate(845,210)"><circle r="5.5"></circle><text y="-12">Комсомольск-на-Амуре</text></g>
+    <g class="map-city bam-city" data-id="sovavan" tabindex="0" role="button" aria-label="Советская Гавань" transform="translate(910,240)"><circle r="5.5"></circle><text text-anchor="end" y="-12">Советская Гавань</text></g>
+    <text x="60" y="470" class="map-note">Схема упрощённая: города показаны в правильном порядке «запад → восток», но расстояния не в масштабе.</text>
+</svg>
+
+                <div class="glass map-info" id="mapInfo" aria-live="polite">
+                    <b>Выбери город на схеме</b>
+                    <p>Нажми на кружок — здесь появится короткий факт о месте.</p>
+                </div>
+
+                <details class="era-card glass">
+                    <summary>
+                        <span class="era-year">Транссиб</span>
+                        <span class="era-title">Великий сибирский путь<small>самая длинная железная дорога мира</small></span>
+                    </summary>
+                    <div class="era-body">
+                        <p class="era-text">Транссиб — самая длинная железная дорога в мире: от Москвы до Владивостока 9288,2 км. Строили её с 1891 по 1916 год, она пересекает 8 часовых поясов, 16 крупных рек и проходит через 88 городов. На 1778-м километре дорога пересекает границу Европы и Азии — там стоит обелиск «Европа — Азия».</p>
+                        <ul class="era-facts">
+                            <li>Строительство: 1891–1916 годы.</li>
+                            <li>К 2002 году дорога полностью электрифицирована.</li>
+                            <li>16 крупных рек, 88 городов, 8 часовых поясов.</li>
+                            <li>Обелиск «Европа — Азия» — на 1778-м километре.</li>
+                        </ul>
+                    </div>
+                </details>
+
+                <details class="era-card glass">
+                    <summary>
+                        <span class="era-year">БАМ</span>
+                        <span class="era-title">Байкало-Амурская магистраль<small>дорога через тайгу и горные хребты</small></span>
+                    </summary>
+                    <div class="era-body">
+                        <p class="era-text">БАМ соединяет Тайшет на Транссибе с Советской Гаванью на Тихом океане: 4287 км. Постановление о строительстве вышло 8 июля 1974 года, а полностью магистраль сдали 1 ноября 1989 года — самые сложные 54 километра через Северомуйский хребет строили дольше всего.</p>
+                        <p class="era-text">Зачем нужен второй путь? До Ванино (порта под Советской Гаванью) по БАМу добираться короче примерно на 500 км, чем по Транссибу. Магистраль пересекает 11 крупных рек и 7 горных хребтов.</p>
+                        <ul class="era-facts">
+                            <li>Тайшет — Советская Гавань: 4287 км.</li>
+                            <li>Постановление о строительстве — 8 июля 1974 года.</li>
+                            <li>Полностью сдан 1 ноября 1989 года (последние 54 км — Северомуйский хребет).</li>
+                            <li>11 крупных рек, 7 горных хребтов.</li>
+                            <li>Короче Транссиба до портов Ванино примерно на 500 км.</li>
+                        </ul>
+                    </div>
+                </details>
+
+                <p class="era-sources">Источники: Википедия (Транссиб, БАМ), газета «Гудок», Arzamas, Ведомости, company.rzd.ru. Проверено 31.12.2026.</p>
+            </div>
+        </section>
+    </main>
+
+    <footer class="site-footer">
+        <div class="container footer-inner">
+            <div>
+                <p class="footer-title">История Российских железных дорог</p>
+                <p class="footer-note">Образовательный проект Qwaak. Факты сверены по надёжным источникам; авторы и лицензии фотографий указаны на месте их показа.</p>
+            </div>
+            <div>
+                <p class="footer-title">Навигация</p>
+                <nav class="footer-nav">
+                    <a href="history.html">История</a>
+                    <a href="locomotives.html">Локомотивы</a>
+                    <a href="children-railways.html">Детские ЖД</a>
+                </nav>
+            </div>
+            <p class="footer-copy">© <span id="yearNow"></span> Qwaak. Соблюдение авторских прав на фотографии — приоритет проекта.</p>
+        </div>
+    </footer>
+
+    <button class="scroll-top" id="scrollTop" aria-label="Наверх" hidden>
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 19V6M6 12l6-6 6 6"/></svg>
+    </button>
+
+    <script src="../script.js"></script>
+    <script src="map.js"></script>
+</body>
+</html>
