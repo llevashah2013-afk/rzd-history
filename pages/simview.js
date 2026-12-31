@@ -1,11 +1,18 @@
-/* Вид из кабины ВЛ-80: рендер сцены (v4). Подключается после simaudio.js и до vl80sim.js.
+/* Вид из кабины ВЛ-80: рендер сцены (v5). Подключается после simaudio.js и до vl80sim.js.
    SimView.setState(st) — состояние из vl80sim.js; SimView.draw(time) — отрисовка кадра.
-   v4: туман глубины, тени, просёлок, вокзалы, интерьер кабины, тряска камеры. */
+   Интерьер кабины: pages/simcab.js (динамически; пока не загружен — простая рама).
+   v4: туман глубины, тени, просёлок, вокзалы, тряска камеры.
+   v5: интерьер вынесен в simcab.js (текстура пульта, приборы, штурвал, кран). */
 "use strict";
 (function () {
   const canvas = document.getElementById("simView");
   if (!canvas) return;
   const ctx = canvas.getContext("2d");
+  if (!window.SimCab) {
+    const tag = document.createElement("script");
+    tag.src = "simcab.js";
+    document.head.appendChild(tag);
+  }
   const ST_FALLBACK = [{ km: 5, name: "Разъезд Сортировочный" }, { km: 10, name: "Островная" }, { km: 15, name: "Луговая", final: true }];
   let dpr = 1, W = 0, H = 0, horizon = 0;
   let st = { v: 0, dist: 0, light: false };
@@ -457,58 +464,18 @@
     ctx.closePath(); ctx.fill();
   }
   function drawCab() {
-    const side = Math.round(W * 0.1), topH = Math.round(H * 0.14), botH = Math.round(H * 0.1);
-    const frame = ctx.createLinearGradient(0, 0, 0, H);
-    frame.addColorStop(0, "#2a2d33");
-    frame.addColorStop(1, "#14161a");
-    ctx.fillStyle = frame;
-    poly([[0, 0], [side * 0.92, 0], [side + 6 * dpr, H - botH], [0, H - botH]]);
-    poly([[W, 0], [W - side * 0.92, 0], [W - side - 6 * dpr, H - botH], [W, H - botH]]);
-    const can = ctx.createLinearGradient(0, 0, 0, topH);
-    can.addColorStop(0, "#1c1f24");
-    can.addColorStop(1, "#2e3238");
-    ctx.fillStyle = can;
-    ctx.fillRect(0, 0, W, topH);
-    ctx.fillStyle = "rgba(255,238,200,0.07)";
-    ctx.fillRect(0, topH - 3 * dpr, W, 3 * dpr);
-    const con = ctx.createLinearGradient(0, H - botH, 0, H);
-    con.addColorStop(0, "#22252b");
-    con.addColorStop(1, "#101216");
-    ctx.fillStyle = con;
-    poly([[0, H], [0, H - botH + 12 * dpr], [W * 0.12, H - botH - 4 * dpr], [W * 0.88, H - botH - 4 * dpr], [W, H - botH + 12 * dpr], [W, H]]);
-    ctx.fillStyle = "rgba(255,255,255,0.05)";
-    poly([[0, H - botH + 12 * dpr], [W * 0.12, H - botH - 4 * dpr], [W * 0.88, H - botH - 4 * dpr], [W, H - botH + 12 * dpr], [W, H - botH + 18 * dpr], [W * 0.88, H - botH + 2 * dpr], [W * 0.12, H - botH + 2 * dpr], [0, H - botH + 18 * dpr]]);
-    for (let k = 0; k < 5; k++) {
-      const tx = W * (0.3 + k * 0.1), ty = H - botH * 0.45;
-      ctx.fillStyle = "#0d0f12";
-      ctx.fillRect(tx, ty - 7 * dpr, 3.4 * dpr, 12 * dpr);
-      ctx.fillStyle = k % 2 ? "#4a4f57" : "#3a3f46";
-      ctx.fillRect(tx - 0.8 * dpr, ty - 9 * dpr + (k % 2 ? 0 : 6 * dpr), 5 * dpr, 7 * dpr);
+    if (window.SimCab) {
+      window.SimCab.draw(ctx, st, W, H, dpr, horizon, performance.now());
+      return;
     }
-    for (let k = 0; k < 3; k++) {
-      const lx = W * (0.18 + k * 0.09), ly = H - botH * 0.72;
-      ctx.beginPath();
-      ctx.arc(lx, ly, 2.6 * dpr, 0, Math.PI * 2);
-      ctx.fillStyle = k === 0 ? "#7ee08a" : (k === 1 ? "#e0c67e" : "#e07e7e");
-      ctx.shadowColor = ctx.fillStyle;
-      ctx.shadowBlur = 5 * dpr;
-      ctx.fill();
-      ctx.shadowBlur = 0;
-    }
-    const gl = ctx.createRadialGradient(W * 0.8, H * 0.2, 4, W * 0.8, H * 0.2, W * 0.22);
-    gl.addColorStop(0, "rgba(255,240,210,0.12)");
-    gl.addColorStop(1, "rgba(255,240,210,0)");
-    ctx.fillStyle = gl;
-    ctx.fillRect(0, 0, W, H);
-    ctx.strokeStyle = "rgba(255,255,255,0.05)";
-    ctx.lineWidth = Math.max(1, 1.4 * dpr);
-    for (let k = 0; k < 3; k++) {
-      const sx = W * (0.2 + k * 0.22);
-      ctx.beginPath();
-      ctx.moveTo(sx, H * 0.3);
-      ctx.quadraticCurveTo(sx + 30 * dpr, H * 0.55, sx - 10 * dpr, H * 0.82);
-      ctx.stroke();
-    }
+    const fr = ctx.createLinearGradient(0, 0, 0, H);
+    fr.addColorStop(0, "#2a2d33");
+    fr.addColorStop(1, "#14161a");
+    ctx.fillStyle = fr;
+    poly([[0, 0], [W * 0.09, 0], [W * 0.1, H], [0, H]]);
+    poly([[W, 0], [W * 0.91, 0], [W * 0.9, H], [W, H]]);
+    ctx.fillRect(0, 0, W, H * 0.13);
+    ctx.fillRect(0, H * 0.87, W, H * 0.13);
     const vg = ctx.createRadialGradient(W / 2, H * 0.45, H * 0.3, W / 2, H * 0.45, W * 0.75);
     vg.addColorStop(0, "rgba(0,0,0,0)");
     vg.addColorStop(1, "rgba(0,0,0,0.3)");
