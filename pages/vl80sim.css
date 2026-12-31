@@ -1,7 +1,4 @@
-/* Симулятор управления ВЛ-80 — пульт, навигация, туториал, РБМ, пожар, скоростемер и книжка (v9.4)
-   Компоновка пульта по образцу: слева тяга и реверсор, справа вертикальный кран,
-   в центре ряды кнопок: оранжевые токоприёмники, синие «разные кнопки»,
-   красная кнопка экстренного тушения, оранжевый квадрат РБМ в ряду. */
+/* Симулятор управления ВЛ-80 — пульт, навигация, туториал, РБМ, пожар, скоростемер и книжка (v9.3) */
 
 .sim-layout {
     display: grid;
@@ -10,9 +7,25 @@
     align-items: start;
 }
 
+.sim-hero {
+    padding: 14px 0 4px;
+}
+
+.sim-hero .page-lead {
+    margin-bottom: 0;
+}
+
 .sim-cab {
     padding: 12px;
     border-radius: 18px;
+}
+
+.sim-about p {
+    margin: 0 0 8px;
+}
+
+.sim-about p:last-child {
+    margin-bottom: 0;
 }
 
 .sim-hud {
@@ -124,11 +137,11 @@
     50% { box-shadow: 0 0 20px rgba(255, 215, 110, 0.8); border-color: #ffd76e; }
 }
 
-/* РБМ: оранжевая, как на образце; мигает перед срабатыванием автостопа */
+/* РБМ: оранжевый квадрат, мигает перед срабатыванием автостопа */
 .sim-key-rbm {
-    background: linear-gradient(180deg, #8a5c14, #5c3c0a);
-    border-color: #ff9a3c;
-    color: #ffe9b3;
+    width: 100%;
+    min-height: 96px;
+    border-radius: 12px;
     font-weight: 700;
 }
 
@@ -137,8 +150,8 @@
 }
 
 @keyframes rbmBlink {
-    0%, 49% { background: linear-gradient(180deg, #ffb03c, #c97a10); border-color: #ffd76e; }
-    50%, 100% { background: linear-gradient(180deg, #8a5c14, #5c3c0a); border-color: #ff9a3c; }
+    0%, 49% { background: linear-gradient(180deg, #7a5510, #553b0a); border-color: #ffd76e; color: #ffe9b3; }
+    50%, 100% { background: linear-gradient(180deg, #3a3f47, #262a30); border-color: #4a505a; color: #dfe3ea; }
 }
 
 /* Пожар: красная, мигает, пока горит; без пожара приглушена */
@@ -164,37 +177,17 @@
     50%, 100% { box-shadow: 0 0 4px rgba(255, 70, 50, 0.3); }
 }
 
-/* Токоприёмники: оранжевые, как стрелки подъёма на образце */
-.sim-key-pant {
-    background: linear-gradient(180deg, #4a3d14, #2e2409);
-    border-color: #b98a2c;
-    color: #ffe9b3;
-}
-
+/* Токоприёмники: оранжевые при включении */
 .sim-key-pant.on {
-    background: linear-gradient(180deg, #6b5418, #453512);
+    background: linear-gradient(180deg, #5a4a18, #3a2f0e);
     border-color: #ffd76e;
-    color: #fff3d0;
-    box-shadow: inset 0 0 12px rgba(255, 215, 110, 0.35);
+    color: #ffe9b3;
+    box-shadow: inset 0 0 12px rgba(255, 215, 110, 0.3);
 }
 
 .sim-key-pant.on::after { background: #ffe9a0; box-shadow: 0 0 7px #ffe9a0; }
 
-/* Серые кнопки образца: буферный фонарь и подача песка */
-.sim-key-gray {
-    background: linear-gradient(180deg, #565b64, #3a3f47);
-    border-color: #8a909a;
-    color: #eef1f6;
-}
-
-/* «Разные кнопки» пульта: синие, как на образце */
-.sim-key-blue {
-    background: linear-gradient(180deg, #2e4a66, #1d3247);
-    border-color: #4a7ba6;
-    color: #d6e8fa;
-}
-
-/* Скоростемер: как в реальной кабине, справа сверху */
+/* Скоростемер: как в реальной кабине, справа сверху (на ПК), в пульте (на телефоне) */
 .sim-speedo {
     position: fixed;
     top: 84px;
@@ -280,15 +273,6 @@
     text-anchor: middle;
     letter-spacing: 0.14em;
     font-family: inherit;
-}
-
-@media (max-width: 900px) {
-    .sim-speedo {
-        width: 118px;
-        height: 118px;
-        top: 70px;
-        right: 10px;
-    }
 }
 
 /* Книжка-руководство */
@@ -485,57 +469,6 @@
     color: #cfd4dd;
 }
 
-/* Ряд условных манометров ГР/ТЦ/ТМ/УР — как на образце */
-.sim-minigauges {
-    text-align: center;
-    padding: 8px 0 12px;
-    border-top: 1px solid #4a505a;
-    border-bottom: 1px solid #4a505a;
-    margin-bottom: 12px;
-}
-
-.mgu {
-    display: inline-block;
-    margin: 0 9px;
-}
-
-.mgu svg {
-    width: 54px;
-    height: 54px;
-    display: block;
-    margin: 0 auto;
-}
-
-.mgu-face {
-    fill: #f4efdf;
-    stroke: #565b64;
-    stroke-width: 2;
-}
-
-.mgu-needle {
-    stroke: #c62a1e;
-    stroke-width: 2.4;
-    stroke-linecap: round;
-}
-
-.mgu-hub {
-    fill: #23262c;
-}
-
-.mgu-cap {
-    margin: 3px 0 0;
-    font-size: 10.5px;
-    letter-spacing: 0.08em;
-    color: #cfd4dd;
-    font-weight: 700;
-}
-
-.mgu-note {
-    margin: 6px 0 0;
-    font-size: 10.5px;
-    color: #8a909a;
-}
-
 .sim-lamps {
     display: flex;
     flex-wrap: wrap;
@@ -570,7 +503,7 @@
 .lamp.on-blue { background: #6ea8ff; box-shadow: 0 0 8px #6ea8ff; border-color: #6ea8ff; }
 .lamp.on-red { background: #ff5d5d; box-shadow: 0 0 8px #ff5d5d; border-color: #ff5d5d; }
 
-/* Пульт: слева тяга и реверсор, справа кран, снизу ряд кнопок */
+/* Пульт: слева тяга и реверсор, справа кран и РБМ, снизу ряд кнопок */
 .sim-controls {
     display: grid;
     grid-template-columns: minmax(0, 1.15fr) minmax(150px, 0.85fr);
@@ -593,7 +526,6 @@
     text-align: center;
 }
 
-/* Вертикальный кран машиниста с красным набалдашником */
 .crane-range {
     display: block;
     width: 40px;
@@ -605,23 +537,8 @@
     accent-color: #ff5d5d;
 }
 
-.crane-range::-webkit-slider-thumb {
-    appearance: none;
-    width: 26px;
-    height: 26px;
-    border-radius: 50%;
-    background: radial-gradient(circle at 35% 30%, #ff7d6e, #b0352a);
-    border: 2px solid #6b1d16;
-    cursor: grab;
-}
-
-.crane-range::-moz-range-thumb {
-    width: 24px;
-    height: 24px;
-    border-radius: 50%;
-    background: radial-gradient(circle at 35% 30%, #ff7d6e, #b0352a);
-    border: 2px solid #6b1d16;
-    cursor: grab;
+.sim-block-rbm .sim-block-title {
+    margin-bottom: 8px;
 }
 
 .sim-block-title {
@@ -649,14 +566,14 @@
 .sim-key {
     position: relative;
     flex: 1;
-    padding: 9px 8px;
+    padding: 10px 12px;
     border-radius: 10px;
     background: linear-gradient(180deg, #3a3f47, #262a30);
     border: 1px solid #4a505a;
     border-bottom-width: 3px;
     color: #dfe3ea;
     font-family: inherit;
-    font-size: 12.5px;
+    font-size: 13.5px;
     font-weight: 600;
     cursor: pointer;
     transition: background 0.15s, box-shadow 0.15s, transform 0.05s;
@@ -774,7 +691,7 @@
 
 .sim-keys {
     display: grid;
-    grid-template-columns: repeat(4, 1fr);
+    grid-template-columns: repeat(3, 1fr);
     gap: 8px;
 }
 
@@ -808,6 +725,17 @@
     }
 }
 
+/* На телефоне скоростемер — обычный блок внутри пульта, не поверх текста */
+@media (max-width: 900px) {
+    .sim-speedo {
+        position: static;
+        width: 128px;
+        height: 128px;
+        margin: 0 auto 10px;
+        box-shadow: 0 6px 18px rgba(0, 0, 0, 0.4), inset 0 1px 0 rgba(255, 255, 255, 0.08);
+    }
+}
+
 @media (max-width: 640px) {
     .sim-controls {
         grid-template-columns: 1fr;
@@ -815,8 +743,8 @@
     .crane-range {
         height: 150px;
     }
-    .sim-keys {
-        grid-template-columns: repeat(3, 1fr);
+    .sim-panel {
+        padding: 12px;
     }
 }
 
@@ -824,4 +752,61 @@
     .sim-gauges { flex-wrap: wrap; }
     .sim-keys { grid-template-columns: repeat(2, 1fr); }
     .wheel-row { flex-wrap: wrap; }
+}
+
+/* Порядок стилей: перекрываем базовые .sim-key, чтобы кнопки выглядели как на образце */
+.sim-panel .sim-key-blue {
+    background: linear-gradient(180deg, #2e4a66, #1d3247);
+    border-color: #4a7ba6;
+    color: #d6e8fa;
+}
+
+.sim-panel .sim-key.on {
+    background: linear-gradient(180deg, #35652a, #24471c);
+    border-color: #39d353;
+    color: #d9f7c8;
+    box-shadow: inset 0 0 12px rgba(57, 211, 83, 0.3), inset 0 1px 0 rgba(255, 255, 255, 0.1);
+}
+
+.sim-panel .sim-key.on::after { background: #7dff96; box-shadow: 0 0 7px #7dff96; }
+
+.sim-panel .sim-key-horn.on {
+    background: linear-gradient(180deg, #1b4266, #123049);
+    border-color: #6ea8ff;
+    color: #cfe4ff;
+    box-shadow: inset 0 0 12px rgba(110, 168, 255, 0.3);
+}
+
+.sim-panel .sim-key-horn.on::after { background: #b7d4ff; box-shadow: 0 0 7px #b7d4ff; }
+
+.sim-panel .sim-key-pant.on {
+    background: linear-gradient(180deg, #5a4a18, #3a2f0e);
+    border-color: #ffd76e;
+    color: #ffe9b3;
+    box-shadow: inset 0 0 12px rgba(255, 215, 110, 0.3);
+}
+
+.sim-panel .sim-key-pant.on::after { background: #ffe9a0; box-shadow: 0 0 7px #ffe9a0; }
+
+.sim-panel .sim-key-fire {
+    background: linear-gradient(180deg, #6b1d16, #45110d);
+    border-color: #b0352a;
+    color: #ffd9d4;
+    font-weight: 700;
+}
+
+.sim-panel .sim-key-fire:disabled {
+    opacity: 0.45;
+    cursor: default;
+    box-shadow: none;
+}
+
+.sim-panel .sim-key-fire.on-red {
+    animation: firePulse 0.45s steps(1) infinite;
+}
+
+.sim-panel .sim-key-rbm {
+    background: linear-gradient(180deg, #7a5510, #553b0a);
+    border-color: #ffd76e;
+    color: #ffe9b3;
 }
