@@ -1,4 +1,4 @@
-/* Симулятор управления ВЛ-80 — пульт и кабина */
+/* Симулятор управления ВЛ-80 — пульт и кабина (v2: сталь, шильдик, лампочки) */
 
 .sim-layout {
     display: grid;
@@ -44,23 +44,41 @@
     color: #ffd76e;
 }
 
-/* Пульт */
+/* Пульт: крашеный металл */
 .sim-panel {
-    background: linear-gradient(180deg, #3a3f47, #22252b);
+    position: relative;
+    background: linear-gradient(180deg, #3d434c, #1f2228);
     border: 1px solid #4a505a;
     border-radius: 18px;
     padding: 16px;
     color: #e8eaf0;
-    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.25);
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.25), inset 0 1px 0 rgba(255, 255, 255, 0.06);
 }
 
+.sim-panel::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    background: linear-gradient(180deg, rgba(255, 255, 255, 0.07), transparent 32%);
+    pointer-events: none;
+}
+
+/* Латунный шильдик пульта */
 .sim-panel-title {
-    margin: 0 0 10px;
-    font-size: 15px;
+    margin: 0 0 12px;
+    padding: 6px 12px;
+    text-align: center;
+    background: linear-gradient(180deg, #ecd070, #a5822f);
+    color: #26210e;
+    border-radius: 6px;
+    border: 1px solid #7a6420;
+    font-size: 12.5px;
     font-weight: 800;
-    letter-spacing: 0.04em;
+    letter-spacing: 0.12em;
     text-transform: uppercase;
-    color: #cfd4dd;
+    text-shadow: 0 1px 0 rgba(255, 255, 255, 0.35);
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.5), 0 2px 5px rgba(0, 0, 0, 0.4);
 }
 
 .sim-gauges {
@@ -81,7 +99,7 @@
 
 .gauge-face {
     fill: #14171c;
-    stroke: #565b64;
+    stroke: #6a707a;
     stroke-width: 2;
 }
 
@@ -99,6 +117,7 @@
     stroke: #ff5d5d;
     stroke-width: 4;
     stroke-linecap: round;
+    transition: transform 0.12s linear;
 }
 
 .gauge-num {
@@ -107,6 +126,7 @@
     font-weight: 800;
     text-anchor: middle;
     font-family: inherit;
+    font-variant-numeric: tabular-nums;
 }
 
 .gauge-unit {
@@ -148,6 +168,7 @@
     background: #3a3f47;
     border: 1px solid #565b64;
     display: inline-block;
+    transition: background 0.15s, box-shadow 0.15s;
 }
 
 .lamp.on-green { background: #39d353; box-shadow: 0 0 8px #39d353; border-color: #39d353; }
@@ -164,11 +185,11 @@
 .sim-block-title {
     display: block;
     margin: 0 0 8px;
-    font-size: 13px;
+    font-size: 12.5px;
     font-weight: 700;
     color: #9aa2ad;
     text-transform: uppercase;
-    letter-spacing: 0.05em;
+    letter-spacing: 0.06em;
 }
 
 .sim-block-hint {
@@ -182,11 +203,13 @@
     gap: 8px;
 }
 
+/* Кнопки-клавиши с лампочкой */
 .sim-key {
+    position: relative;
     flex: 1;
     padding: 10px 12px;
     border-radius: 10px;
-    background: #2f333a;
+    background: linear-gradient(180deg, #3a3f47, #262a30);
     border: 1px solid #4a505a;
     border-bottom-width: 3px;
     color: #dfe3ea;
@@ -194,29 +217,51 @@
     font-size: 13.5px;
     font-weight: 600;
     cursor: pointer;
-    transition: background 0.15s, transform 0.05s;
+    transition: background 0.15s, box-shadow 0.15s, transform 0.05s;
+}
+
+.sim-key::after {
+    content: "";
+    position: absolute;
+    top: 7px;
+    right: 8px;
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: #4a505a;
+    box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.6);
 }
 
 .sim-key:active { transform: translateY(1px); }
+
 .sim-key.on {
-    background: #2c4a24;
+    background: linear-gradient(180deg, #35652a, #24471c);
     border-color: #39d353;
-    color: #d3f8c4;
-    box-shadow: inset 0 0 10px rgba(57, 211, 83, 0.25);
+    color: #d9f7c8;
+    box-shadow: inset 0 0 12px rgba(57, 211, 83, 0.3), inset 0 1px 0 rgba(255, 255, 255, 0.1);
 }
+
+.sim-key.on::after { background: #7dff96; box-shadow: 0 0 7px #7dff96; }
+
 .sim-key.on-amber {
-    background: #4a3a12;
+    background: linear-gradient(180deg, #5a4a18, #3a2f0e);
     border-color: #ffd76e;
     color: #ffe9b3;
+    box-shadow: inset 0 0 12px rgba(255, 215, 110, 0.3);
 }
+
+.sim-key.on-amber::after { background: #ffe9a0; box-shadow: 0 0 7px #ffe9a0; }
 
 .sim-key-horn.on {
-    background: #12324a;
+    background: linear-gradient(180deg, #1b4266, #123049);
     border-color: #6ea8ff;
     color: #cfe4ff;
+    box-shadow: inset 0 0 12px rgba(110, 168, 255, 0.3);
 }
 
-/* Штурвал */
+.sim-key-horn.on::after { background: #b7d4ff; box-shadow: 0 0 7px #b7d4ff; }
+
+/* Штурвал с рисками по кругу */
 .wheel-row {
     display: flex;
     gap: 14px;
@@ -228,12 +273,23 @@
     height: 150px;
     flex: none;
     border-radius: 50%;
-    background: radial-gradient(circle at 35% 30%, #6a707a, #23262c 70%);
+    background: radial-gradient(circle at 35% 30%, #767d88, #23262c 72%);
     border: 3px solid #565b64;
-    box-shadow: 0 6px 16px rgba(0, 0, 0, 0.4);
+    box-shadow: 0 6px 16px rgba(0, 0, 0, 0.4), inset 0 2px 4px rgba(255, 255, 255, 0.15);
     position: relative;
     touch-action: none;
     cursor: grab;
+}
+
+.sim-wheel::before {
+    content: "";
+    position: absolute;
+    inset: 6px;
+    border-radius: 50%;
+    background: repeating-conic-gradient(from -135deg, transparent 0deg 8.2deg, rgba(255, 255, 255, 0.14) 8.2deg 9.6deg);
+    -webkit-mask: radial-gradient(circle, transparent 56%, #000 58%, #000 74%, transparent 76%);
+    mask: radial-gradient(circle, transparent 56%, #000 58%, #000 74%, transparent 76%);
+    pointer-events: none;
 }
 
 .sim-wheel:active { cursor: grabbing; }
@@ -254,7 +310,7 @@
     height: 26px;
     margin-left: -6px;
     border-radius: 6px;
-    background: linear-gradient(180deg, #ffd76e, #b98a2c);
+    background: linear-gradient(180deg, #ffe08a, #b98a2c);
     box-shadow: 0 2px 6px rgba(0, 0, 0, 0.5);
 }
 
@@ -275,6 +331,7 @@
 #brakeRange {
     width: 100%;
     accent-color: #ff5d5d;
+    height: 24px;
 }
 
 .sim-keys {
