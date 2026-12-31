@@ -7,7 +7,7 @@
 
 window.SECTIONS = [
     { href: "pages/history.html", title: "История железных дорог", text: "8 эпох от первых дорог Российской империи до современных РЖД.", icon: "<svg viewBox='0 0 24 24'><path d='M4 19h16M4 15h10M4 11h13M4 7h8'/></svg>" },
-    { href: "pages/locomotives.html", title: "Каталог локомотивов", text: "19 серий: электровозы, тепловозы и электропоезда с историей и ТТХ.", icon: "<svg viewBox='0 0 24 24'><rect x='3' y='10' width='15' height='7' rx='2'/><circle cx='8' cy='19' r='1.5'/><circle cx='13' cy='19' r='1.5'/><path d='M18 13h3v4h-3M6 10V7h6v3'/></svg>" },
+    { href: "pages/locomotives.html", title: "Каталог локомотивов", text: "24 серии: электровозы, тепловозы и электропоезда с историей и ТТХ.", icon: "<svg viewBox='0 0 24 24'><rect x='3' y='10' width='15' height='7' rx='2'/><circle cx='8' cy='19' r='1.5'/><circle cx='13' cy='19' r='1.5'/><path d='M18 13h3v4h-3M6 10V7h6v3'/></svg>" },
     { href: "pages/models3d.html", title: "3D-модели", text: "Витрина Three.js: вращение, зум, загрузка своих GLB/GLTF. Настоящие модели серий пока не добавлены — честно помечаем.", icon: "<svg viewBox='0 0 24 24'><path d='M12 3l8 4.5v9L12 21l-8-4.5v-9z'/><path d='M12 12l8-4.5M12 12L4 7.5M12 12v9'/></svg>" },
     { href: "pages/evolution.html", title: "От старых к новым", text: "Эволюция тяги: ВЛ60, ВЛ80, ЭР1, ЭД4 и современные машины.", icon: "<svg viewBox='0 0 24 24'><path d='M4 17l6-6 4 4 6-8'/><path d='M20 7v5h-5'/></svg>" },
     { href: "pages/children-railways.html", title: "Детские железные дороги", text: "Что такое ДЖД, как появились первые дороги и чем славится Красноярская.", icon: "<svg viewBox='0 0 24 24'><path d='M12 3a7 7 0 0 1 7 7c0 5-7 11-7 11S5 15 5 10a7 7 0 0 1 7-7z'/><circle cx='12' cy='10' r='2.5'/></svg>" },
@@ -25,12 +25,18 @@ const BASE = SCRIPT_TAG ? SCRIPT_TAG.getAttribute("src").replace(/script\.js$/, 
 window.LOCO_FILES = [
     ["data/locomotives/electric.json", "electric"],
     ["data/locomotives/diesel.json", "diesel"],
-    ["data/locomotives/emu.json", "emu"]
+    ["data/locomotives/emu.json", "emu"],
+    ["data/locomotives/electric2.json", "electric"],
+    ["data/locomotives/diesel2.json", "diesel"],
+    ["data/locomotives/emu2.json", "emu"]
 ];
 
 window.CATEGORY_TITLES = { electric: "Электровоз", diesel: "Тепловоз", emu: "Электропоезд" };
 
 window.UPDATES = [
+    { date: "31.12.2026", text: "Зимнее оформление: на сайте падает снег — он показывается только в декабре–феврале и отключается, если в системе включено «меньше движения»." },
+    { date: "31.12.2026", text: "Каталог вырос до 24 серий: добавлены ВЛ11, ВЛ85, ЭП2К, маневровый ЧМЭ3 и двухэтажный «Финист» (ЭГ2ТВ)." },
+    { date: "31.12.2026", text: "Мобильные правки: декоративный огонёк в шапке больше не наезжает на текст, подпись «Настройки» прячется на узких экранах, кнопкам вернули воздух." },
     { date: "31.12.2026", text: "Открыты шесть новых разделов: «От старых к новым», «Детские ЖД», «Галереи», «Викторина», «Словарь» и «Карта дорог»." },
     { date: "31.12.2026", text: "Настройки стекла теперь видны и в меню, и подписью у шестерёнки. Починено смещение схем после загрузки своей GLB-модели." },
     { date: "31.12.2026", text: "Создан проект: главная страница, дизайн, база данных 19 локомотивов." },
@@ -145,6 +151,34 @@ function initScrollTop() {
     if (!btn) return;
     window.addEventListener("scroll", () => { btn.hidden = window.scrollY < 500; }, { passive: true });
     btn.addEventListener("click", () => window.scrollTo({ top: 0, behavior: "smooth" }));
+}
+
+/* =====================================================
+   Зимнее оформление — падающий снег
+   Показывается только в декабре–феврале; уважает настройку
+   «меньше движения» и не перехватывает клики.
+   ===================================================== */
+function initWinter() {
+    const m = new Date().getMonth();
+    if (m !== 0 && m !== 1 && m !== 11) return;
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    const count = window.innerWidth < 600 ? 40 : 90;
+    const wrap = document.createElement("div");
+    wrap.className = "winter-snow";
+    wrap.setAttribute("aria-hidden", "true");
+    for (let i = 0; i < count; i++) {
+        const f = document.createElement("i");
+        const size = 2 + Math.random() * 5;
+        f.style.left = (Math.random() * 100).toFixed(2) + "%";
+        f.style.width = size.toFixed(1) + "px";
+        f.style.height = size.toFixed(1) + "px";
+        f.style.opacity = (0.35 + Math.random() * 0.55).toFixed(2);
+        f.style.animationDuration = (8 + Math.random() * 9).toFixed(1) + "s";
+        f.style.animationDelay = (-Math.random() * 14).toFixed(1) + "s";
+        f.style.setProperty("--dx", Math.round(Math.random() * 80 - 40) + "px");
+        wrap.appendChild(f);
+    }
+    document.body.appendChild(wrap);
 }
 
 /* =====================================================
@@ -290,7 +324,7 @@ function initGlassCursor() {
 (function boot() {
     const y = document.getElementById("yearNow");
     if (y) y.textContent = new Date().getFullYear();
-    initTheme(); initBurger(); initReveal(); initScrollTop(); initGlassSettings(); initGlassCursor();
+    initTheme(); initBurger(); initReveal(); initScrollTop(); initGlassSettings(); initGlassCursor(); initWinter();
     if (document.getElementById("sectionsGrid")) renderSections();
     if (document.getElementById("updatesList")) renderUpdates();
     if (document.getElementById("popularLocos")) renderPopularLocos();
