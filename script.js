@@ -16,6 +16,11 @@ window.SECTIONS = [
     { href: "pages/map.html", title: "Карта дорог России", text: "Транссиб, БАМ, Кругобайкальская и другие магистрали.", icon: "<svg viewBox='0 0 24 24'><path d='M9 4l6 2 6-2v14l-6 2-6-2-6 2V6z'/><path d='M9 4v14M15 6v14'/></svg>" }
 ];
 
+/* База пути: на главной — пусто, на страницах в pages/ — «../».
+   Определяется по тому, как подключён сам script.js. */
+const SCRIPT_TAG = document.querySelector('script[src$="script.js"]');
+const BASE = SCRIPT_TAG ? SCRIPT_TAG.getAttribute("src").replace(/script\.js$/, "") : "";
+
 window.LOCO_FILES = [
     ["data/locomotives/electric.json", "electric"],
     ["data/locomotives/diesel.json", "diesel"],
@@ -26,14 +31,13 @@ window.CATEGORY_TITLES = { electric: "Электровоз", diesel: "Тепло
 
 window.UPDATES = [
     { date: "31.12.2026", text: "Создан проект: главная страница, дизайн, база данных 19 локомотивов." },
-    { date: "31.12.2026", text: "Добавлены страницы «История» (8 эпох с таймлайном) и «Каталог локомотивов» (19 серий, фильтры, карточки с ТТХ)." }
+    { date: "31.12.2026", text: "Добавлены страницы «История» (8 эпох с таймлайном) и «Каталог локомотивов» (19 серий, фильтры, ТТХ)." }
 ];
 
-/* Загрузка всех локомотивов из трёх JSON-файлов.
-   Категория определяется по файлу-источнику, если её нет в записи. */
+/* Загрузка всех локомотивов. Категория определяется по файлу-источнику. */
 window.fetchLocos = function () {
     return Promise.all(window.LOCO_FILES.map(function (pair) {
-        return fetch(pair[0]).then(function (r) {
+        return fetch(BASE + pair[0]).then(function (r) {
             if (!r.ok) throw new Error(pair[0] + " — HTTP " + r.status);
             return r.json();
         }).then(function (data) {
@@ -115,13 +119,14 @@ function initScrollTop() {
     btn.addEventListener("click", () => window.scrollTo({ top: 0, behavior: "smooth" }));
 }
 
-/* ---------- Подключение search.js и запуск ---------- */
 (function boot() {
     const y = document.getElementById("yearNow");
     if (y) y.textContent = new Date().getFullYear();
-    initTheme(); initBurger(); renderSections(); renderUpdates();
-    renderPopularLocos(); initReveal(); initScrollTop();
+    initTheme(); initBurger(); initReveal(); initScrollTop();
+    if (document.getElementById("sectionsGrid")) renderSections();
+    if (document.getElementById("updatesList")) renderUpdates();
+    if (document.getElementById("popularLocos")) renderPopularLocos();
     const s = document.createElement("script");
-    s.src = "../search.js";
+    s.src = BASE + "search.js";
     document.body.appendChild(s);
 })();
