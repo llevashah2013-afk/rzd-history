@@ -1,9 +1,13 @@
 "use strict";
 
 /* =====================================================
-   3D-витрина на Three.js: схематичные сцены + свои GLB/GLTF
-   Схемы — упрощённые и честно подписаны; настоящие модели
-   конкретных серий пока не добавлены.
+   3D-витрина на Three.js
+   Кнопки категорий сначала пытаются загрузить настоящую GLB-модель
+   из интернета (источник: vinish.dev, лицензия CC BY 4.0 — указание
+   авторства обязательно и выводится в статусе). Если модель не
+   подгрузилась (нет сети или внешний запрос заблокирован), витрина
+   честно об этом сообщает и показывает схематичную сцену.
+   Свои файлы .glb/.gltf тоже можно загрузить кнопкой на странице.
    ===================================================== */
 
 import * as THREE from "three";
@@ -84,6 +88,11 @@ if (wrap && canvas) {
             if (c.geometry) c.geometry.dispose();
             if (c.material && c.material.dispose) c.material.dispose();
         }
+        /* После показа загруженной GLB-модели у группы остаются
+           масштаб/поворот/сдвиг — перед следующей сценой сбрасываем. */
+        modelGroup.position.set(0, 0, 0);
+        modelGroup.scale.setScalar(1);
+        modelGroup.rotation.set(0, 0, 0);
     }
 
     function buildElectric() {
@@ -98,7 +107,7 @@ if (wrap && canvas) {
         box(1.4, 0.14, 0.18, COLORS.steel, 5.0, 4.85, 0);
         windows(-7.4, 3, 2.5, 1.48, null);
         windows(3.2, 3, 2.6, 1.48, null);
-        return "Схематичный электровоз: секции кузова, пантографы на крыше, окна кабины. Настоящие модели серий — как только появятся.";
+        return "Схематичный электровоз: секции кузова, пантографы на крыше, окна кабины.";
     }
 
     function buildDiesel() {
@@ -137,6 +146,9 @@ if (wrap && canvas) {
     function fitLoaded(object3d) {
         clearModel();
         modelGroup.add(object3d);
+        /* GLB-модели vinish.dev стоят вдоль оси Z; у витрины «вперёд» — ось X,
+           поэтому поворачиваем на 90°, чтобы модель встала вдоль рельсов. */
+        modelGroup.rotation.set(0, Math.PI / 2, 0);
         const b = new THREE.Box3().setFromObject(modelGroup);
         const size = b.getSize(new THREE.Vector3());
         const maxDim = Math.max(size.x, size.y, size.z) || 1;
@@ -144,11 +156,67 @@ if (wrap && canvas) {
         const nb = new THREE.Box3().setFromObject(modelGroup);
         const nCenter = nb.getCenter(new THREE.Vector3());
         modelGroup.position.sub(nCenter);
-        modelGroup.position.y += 1.2;
+        /* Ставим модель точно на пол (низ границы — на уровень рельсов),
+           а не «на глазок», как раньше. */
+        const bb = new THREE.Box3().setFromObject(modelGroup);
+        modelGroup.position.y -= bb.min.y + 0.02;
         resetCamera();
     }
 
     const loader = new GLTFLoader();
+
+    /* ---------- Настоящие GLB-модели из интернета ---------- */
+    const REMOTE = {
+        btnElectric: {
+            url: "https://vinish-models.pages.dev/trains/electric-locomotive.glb",
+            credit: "Модель «Electric Locomotive» by vinish.dev (https://vinish.dev/free-3d-models/), CC BY 4.0. Это общий облик класса — не конкретная серия РЖД. Пантографы, колёса и двери — отдельные узлы модели."
+        },
+        btnDiesel: {
+            url: "https://vinish-models.pages.dev/trains/diesel-locomotive.glb",
+            credit: "Модель «Diesel Locomotive» by vinish.dev (https://vinish.dev/free-3d-models/), CC BY 4.0. Это общий облик класса — не конкретная серия РЖД. Вентиляторы на крыше крутятся, колёса — отдельные узлы."
+        },
+        btnEmu: {
+            url: "https://vinish-models.pages.dev/trains/commuter-train.glb",
+            credit: "Модель «Commuter Train» by vinish.dev (https://vinish.dev/free-3d-models/), CC BY 4.0. Это общий облик класса — не конкретная серия РЖД. Пантограф и двойные двери — отдельные узлы модели."
+        }
+    };
+    const remoteCache = new Map();
+    let loadingRemote = false;
+
+    function showCategory(id) {
+        const info = REMOTE[id];
+        const build = map[id];
+        if (!info) {
+            const msg = build();
+            resetCamera();
+            if (statusEl) statusEl.textContent = msg;
+            return;
+        }
+        const cached = remoteCache.get(info.url);
+        if (cached) {
+            fitLoaded(cached.clone(true));
+            if (statusEl) statusEl.textContent = info.credit;
+            return;
+        }
+        if (loadingRemote) return;
+        loadingRemote = true;
+        if (statusEl) statusEl.textContent = "Загружаю настоящую GLB-модель из интернета… (первые модели весят 3–5 МБ, подожди несколько секунд)";
+        loader.load(info.url,
+            gltf => {
+                remoteCache.set(info.url, gltf.scene);
+                loadingRemote = false;
+                fitLoaded(gltf.scene.clone(true));
+                if (statusEl) statusEl.textContent = info.credit;
+            },
+            undefined,
+            () => {
+                loadingRemote = false;
+                const msg = build();
+                resetCamera();
+                if (statusEl) statusEl.textContent = "Модель из интернета сейчас не подгрузилась (сеть, блокировка внешних файлов или трафика) — показана схематичная сцена. " + msg;
+            });
+    }
+
     const fileInput = document.getElementById("fileGltf");
     if (fileInput) {
         fileInput.addEventListener("change", () => {
@@ -169,7 +237,7 @@ if (wrap && canvas) {
     const map = { btnElectric: buildElectric, btnDiesel: buildDiesel, btnEmu: buildEmu };
     Object.keys(map).forEach(id => {
         const b = document.getElementById(id);
-        if (b) b.addEventListener("click", () => { const msg = map[id](); resetCamera(); if (statusEl) statusEl.textContent = msg; });
+        if (b) b.addEventListener("click", () => showCategory(id));
     });
     document.getElementById("btnReset").addEventListener("click", resetCamera);
     document.getElementById("btnRotate").addEventListener("click", e => {
@@ -193,7 +261,7 @@ if (wrap && canvas) {
     resize();
 
     let autoRotate = true;
-    if (statusEl) statusEl.textContent = buildElectric();
+    if (statusEl) statusEl.textContent = "Схематичный электровоз. Нажми «Электровоз», «Тепловоз» или «Электропоезд» — вместо схемы загрузится настоящая GLB-модель из интернета (источник: vinish.dev, CC BY 4.0). Свой файл .glb/.gltf тоже можно загрузить кнопкой на панели.";
 
     renderer.setAnimationLoop(() => {
         controls.autoRotate = autoRotate;
@@ -202,4 +270,3 @@ if (wrap && canvas) {
         renderer.render(scene, camera);
     });
 }
-
