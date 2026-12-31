@@ -50,6 +50,9 @@ body {
 }
 .skip-link:focus { left: 8px; top: 8px; }
 
+/* Атрибут hidden должен побеждать любое display у оверлеев и модалок */
+[hidden] { display: none !important; }
+
 /* ---------- ЖИДКОЕ СТЕКЛО ---------- */
 .glass {
     background: var(--glass-bg);
