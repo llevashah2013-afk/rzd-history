@@ -1,7 +1,9 @@
-/* Симулятор управления ВЛ-80 — учебная игра-кабина (v6).
-   Здесь — физика, HUD и управление. Рендер сцены: pages/simview.js,
-   звук: pages/simaudio.js. Порядок запуска: пантограф -> ГВ -> реверсор -> тяга.
-   Погода: st.weather = "rain" | "clear"; кнопка «Дождь» создаётся динамически. */
+/* Симулятор управления ВЛ-80 — учебная игра-кабина (v8).
+   Здесь — физика, HUD и управление. Звук: pages/simaudio.js.
+   Спидометр и книжка руководства: pages/simdash.js, туториал с подсветкой кнопок:
+   pages/simtutor.js. Порядок запуска: пантограф -> БВ (готовность ~2 с) ->
+   реверсор -> тяга. Реалистичность: ЭПК-бдительность (РБМ) каждые 30-40 с в
+   движении и случайный пожар в двигательном отсеке (кнопка экстренного тушения). */
 "use strict";
 
 (function () {
@@ -32,7 +34,10 @@
         brake: 0, light: false, v: 0, dist: 0,
         weather: "rain",
         msg: "Подняй пантограф и включи главный выключатель.",
-        passed: [], ended: false, score: null, lastJoint: -1
+        passed: [], ended: false, score: null, lastJoint: -1,
+        gvAt: 0, netReady: false,
+        rbmDue: 0, rbmWarned: false,
+        fireNext: 0, fireActive: false, fireDone: false, fireUntil: 0
     };
     const sv0 = useSV();
     if (sv0) sv0.setState(st);
@@ -66,6 +71,22 @@
         setWeather(st.weather === "rain" ? "clear" : "rain");
     });
 
+    /* ---------- РБМ (бдительность) и кнопка экстренного тушения ---------- */
+    const btnRbm = document.createElement("button");
+    btnRbm.id = "btnRbm";
+    btnRbm.className = "sim-key sim-key-rbm";
+    btnRbm.textContent = "Бдительность (РБМ)";
+    btnRbm.addEventListener("click", function () { SA.click(); pressRbm(); });
+    btnWeather.parentNode.appendChild(btnRbm);
+
+    const btnFire = document.createElement("button");
+    btnFire.id = "btnFire";
+    btnFire.className = "sim-key sim-key-fire";
+    btnFire.textContent = "Экстренное тушение отсека";
+    btnFire.hidden = true;
+    btnFire.addEventListener("click", function () { SA.click(); putOutFire(); });
+    btnWeather.parentNode.appendChild(btnFire);
+
     function buildTicks(g, n) {
         if (!g) return;
         let html = "";
@@ -95,7 +116,7 @@
         if (st.ended) return;
         const hasNet = st.pantR || st.pantF;
         let F = 0;
-        if (hasNet && st.gv && st.pos > 0) {
+        if (hasNet && st.gv && st.netReady && !st.fireActive && st.pos > 0) {
             let f = tractionRel(st.pos) * 450;
             f *= Math.max(0.25, 1 - Math.abs(st.v) / 160);
             F = st.rev === "f" ? f : (st.rev === "r" ? -f : 0);
@@ -161,8 +182,15 @@
         setNeedle(needleAmp, needleA, 1000);
         numSpeed.textContent = String(Math.round(Math.abs(st.v)));
         numAmp.textContent = String(Math.round(needleA));
+        const nowMs = performance.now();
+        if (st.gv && !st.netReady && nowMs - st.gvAt > 2000) {
+            st.netReady = true;
+            say("Преобразователи запущены. Сеть 25 кВ — готов к тяге.");
+        }
+        const netBlink = st.gv && (st.pantR || st.pantF) && !st.netReady && Math.floor(nowMs / 140) % 2 === 0;
         lampPant.className = "lamp " + (st.pantR || st.pantF ? "on-amber" : "");
-        lampNet.className = "lamp " + (st.gv && (st.pantR || st.pantF) ? "on-green" : "");
+        lampNet.className = "lamp " + (st.gv && (st.pantR || st.pantF) && (st.netReady || netBlink) ? "on-green" : "");
+        if (window.SimDash && window.SimDash.set) window.SimDash.set(Math.abs(st.v));
         lampTraction.className = "lamp " + (I > 0 ? "on-blue" : "");
         lampBrake.className = "lamp " + (st.brake > 50 ? "on-red" : "");
         posLabel.textContent = "Позиция: " + POS_LABELS[st.pos];
@@ -173,6 +201,69 @@
             const rel = tractionRel(st.pos);
             SA.humSet(I > 0 ? 0.016 + rel * 0.028 : 0.011, 42 + Math.abs(st.v) * 1.35);
             SA.rollSet(Math.min(0.05, Math.sqrt(Math.abs(st.v)) * 0.005), 260 + Math.abs(st.v) * 2.2);
+        }
+    }
+
+    /* ---------- безопасность: РБМ и пожар ---------- */
+    function pressRbm() {
+        if (st.rbmDue === 0) return;
+        st.rbmDue = 0;
+        btnRbm.classList.remove("on-amber");
+        say("Бдительность подтверждена.");
+    }
+    function armRbm(t) {
+        st.rbmDue = t + 30000 + Math.floor(Math.random() * 10000);
+        st.rbmWarned = false;
+    }
+    function putOutFire() {
+        if (!st.fireActive) return;
+        st.fireActive = false;
+        btnFire.hidden = true;
+        btnFire.classList.remove("on-red");
+        say("Очаг потушен. Продолжай поездку — следи за приборами.");
+    }
+    function safetyTick(t) {
+        if (st.ended) return;
+        const moving = Math.abs(st.v) > 1;
+        if (st.rbmDue === 0 && moving) armRbm(t);
+        if (st.rbmDue > 0 && !moving) { st.rbmDue = 0; btnRbm.classList.remove("on-amber"); }
+        if (st.rbmDue > 0) {
+            if (t > st.rbmDue) {
+                st.rbmDue = 0;
+                btnRbm.classList.remove("on-amber");
+                setPos(0);
+                brakeRange.value = "100";
+                st.brake = 100;
+                SA.hiss(false);
+                say("ЭПК: бдительность не подтверждена — автостоп! Тяга снята, поезд заторможен.");
+                armRbm(t);
+            } else if (t > st.rbmDue - 3000 && !st.rbmWarned) {
+                st.rbmWarned = true;
+                btnRbm.classList.add("on-amber");
+                say("РБМ: подтверди бдительность! Кнопка мигает — нажми её.");
+            }
+        }
+        if (st.fireNext === 0 && moving && st.netReady) st.fireNext = t + 60000 + Math.floor(Math.random() * 90000);
+        if (st.fireNext > 0 && !st.fireActive && !st.fireDone && t > st.fireNext) {
+            st.fireActive = true;
+            st.fireDone = true;
+            st.fireUntil = t + 10000;
+            btnFire.hidden = false;
+            say("ПОЖАР! Дым из двигательного отсека! Жми «Экстренное тушение отсека»!");
+        }
+        if (st.fireActive) {
+            if (t > st.fireUntil) {
+                st.fireActive = false;
+                btnFire.hidden = true;
+                st.ended = true;
+                st.score = 0;
+                st.v = 0;
+                say("Поездка прервана: пожар не потушен за 10 секунд. Нажми «Сброс поездки».");
+            } else if (Math.floor(t / 500) % 2 === 0) {
+                btnFire.classList.add("on-red");
+            } else {
+                btnFire.classList.remove("on-red");
+            }
         }
     }
 
@@ -249,11 +340,13 @@
         } else {
             if (!(st.pantR || st.pantF)) { say("Нельзя: сначала подними пантограф!"); return; }
             st.gv = true;
+            st.netReady = false;
+            st.gvAt = performance.now();
             btnGv.classList.add("on");
             SA.puff();
             SA.humOn();
             SA.rollOn();
-            say("Сеть 25 кВ под напряжением. Поставь реверсор «Вперёд» и отпусти тормоз.");
+            say("БВ включён. Идёт запуск преобразователей и вентиляторов — подожди около 2 секунд.");
         }
     });
 
@@ -274,6 +367,11 @@
         st.pos = 0; st.rev = "n"; st.pantR = false; st.pantF = false; st.gv = false;
         st.brake = 0; st.light = false; st.v = 0; st.dist = 0;
         st.passed = []; st.ended = false; st.score = null;
+        st.netReady = false;
+        st.rbmDue = 0; st.rbmWarned = false;
+        st.fireNext = 0; st.fireActive = false; st.fireDone = false; st.fireUntil = 0;
+        btnFire.hidden = true; btnFire.classList.remove("on-red");
+        btnRbm.classList.remove("on-amber");
         brakeRange.value = "0";
         btnPantR.classList.remove("on"); btnPantF.classList.remove("on");
         btnGv.classList.remove("on"); btnLight.classList.remove("on-amber");
@@ -298,6 +396,7 @@
         if (e.key === "ArrowUp") { e.preventDefault(); setPos(st.pos + 1); }
         else if (e.key === "ArrowDown") { e.preventDefault(); setPos(st.pos - 1); }
         else if (e.key === " " && !e.repeat) { e.preventDefault(); SA.hornStart(); btnHorn.classList.add("on"); }
+        else if (e.key === "b" || e.key === "B" || e.key === "и" || e.key === "И") { pressRbm(); }
     });
     document.addEventListener("keyup", function (e) {
         if (e.key === " ") { SA.hornStop(); btnHorn.classList.remove("on"); }
@@ -313,6 +412,7 @@
         last = now;
         step(dt);
         updateHud(dt);
+        safetyTick(now);
         const sv = useSV();
         if (sv) sv.draw(now);
         requestAnimationFrame(loop);
