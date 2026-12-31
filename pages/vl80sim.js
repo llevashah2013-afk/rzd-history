@@ -70,7 +70,7 @@
     /* ---------- РБМ (бдительность), экстренное тушение и песок (в HTML) ---------- */
     btnRbm.addEventListener("click", function () { SA.click(); pressRbm(); });
     btnFire.addEventListener("click", function () { if (!btnFire.disabled) { SA.click(); putOutFire(); } });
-    btnSand.addEventListener("click", function () { SA.click(); say("Песок под колёса подан."); });
+    btnSand.addEventListener("click", function () { SA.click(); SA.sand(); say("Песок под колёса подан."); });
 
     function buildTicks(g, n) {
         if (!g) return;
@@ -202,6 +202,7 @@
     }
     function putOutFire() {
         if (!st.fireActive) return;
+        SA.fireAlarmOff();
         st.fireActive = false;
         btnFire.disabled = true;
         btnFire.classList.remove("on-red");
@@ -219,6 +220,7 @@
                 setPos(0);
                 brakeRange.value = "100";
                 st.brake = 100;
+                SA.epkAlarm();
                 SA.hiss(false);
                 say("ЭПК: бдительность не подтверждена — автостоп! Тяга снята, поезд заторможен.");
                 armRbm(t);
@@ -234,10 +236,12 @@
             st.fireDone = true;
             st.fireUntil = t + 10000;
             btnFire.disabled = false;
+            SA.fireAlarmOn();
             say("ПОЖАР! Дым из двигательного отсека! Жми «Экстренное тушение отсека»!");
         }
         if (st.fireActive) {
             if (t > st.fireUntil) {
+                SA.fireAlarmOff();
                 st.fireActive = false;
                 btnFire.disabled = true;
                 st.ended = true;
@@ -320,6 +324,7 @@
             st.gv = false;
             btnGv.classList.remove("on");
             SA.humOff();
+            SA.gvOff();
             SA.puff();
             say("Главный выключатель отключён.");
         } else {
@@ -329,6 +334,7 @@
             st.gvAt = performance.now();
             btnGv.classList.add("on");
             SA.puff();
+            SA.gvOn();
             SA.humOn();
             SA.rollOn();
             say("БВ включён. Идёт запуск преобразователей и вентиляторов — подожди около 2 секунд.");
@@ -360,7 +366,7 @@
         brakeRange.value = "0";
         btnPantR.classList.remove("on"); btnPantF.classList.remove("on");
         btnGv.classList.remove("on"); btnLight.classList.remove("on");
-        SA.hornStop(); SA.humOff(); SA.rollOff();
+        SA.hornStop(); SA.humOff(); SA.rollOff(); SA.fireAlarmOff();
         setPos(0); updateRevButtons();
         say("Поездка сброшена. Подняй пантограф и включи главный выключатель.");
     });
