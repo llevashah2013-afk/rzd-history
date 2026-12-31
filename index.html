@@ -1,0 +1,186 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>История Российских железных дорог — интерактивная энциклопедия</title>
+    <meta name="description" content="Интерактивная энциклопедия железных дорог России: история, каталог локомотивов, детские железные дороги, фотогалереи и викторины.">
+    <meta name="author" content="Лев Шахматов">
+    <link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <a class="skip-link" href="#content">К основному содержанию</a>
+
+    <!-- ШАПКА САЙТА -->
+    <header class="site-header">
+        <div class="container header-inner">
+            <a class="logo" href="index.html" aria-label="На главную">
+                <svg class="logo-icon" viewBox="0 0 48 48" aria-hidden="true">
+                    <circle cx="24" cy="24" r="23" class="logo-ring"/>
+                    <rect x="13" y="14" width="22" height="16" rx="3" class="logo-body"/>
+                    <rect x="15" y="18" width="7" height="5" rx="1" class="logo-window"/>
+                    <rect x="26" y="18" width="7" height="5" rx="1" class="logo-window"/>
+                    <path d="M17 30h14M19 33h10" class="logo-rails"/>
+                </svg>
+                <span class="logo-text">История Российских железных дорог</span>
+            </a>
+            <button class="burger" id="burgerBtn" aria-label="Открыть меню" aria-expanded="false">
+                <span></span><span></span><span></span>
+            </button>
+            <nav class="site-nav" id="siteNav" aria-label="Главное меню">
+                <a href="index.html" class="nav-link active">Главная</a>
+                <a href="pages/history.html" class="nav-link">История</a>
+                <a href="pages/locomotives.html" class="nav-link">Локомотивы</a>
+                <a href="pages/evolution.html" class="nav-link">От старых к новым</a>
+                <a href="pages/children-railways.html" class="nav-link">Детские ЖД</a>
+                <a href="pages/gallery.html" class="nav-link">Галереи</a>
+                <a href="pages/quiz.html" class="nav-link">Викторины</a>
+                <a href="pages/dictionary.html" class="nav-link">Словарь</a>
+                <a href="pages/map.html" class="nav-link">Карта</a>
+            </nav>
+            <div class="header-actions">
+                <button class="icon-btn" id="searchBtn" aria-label="Поиск по сайту">
+                    <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4.2-4.2"/></svg>
+                </button>
+                <button class="icon-btn" id="themeToggle" aria-label="Переключить тему">
+                    <svg class="icon-sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="5"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.5 4.5l2 2M17.5 17.5l2 2M19.5 4.5l-2 2M6.5 17.5l-2 2"/></svg>
+                    <svg class="icon-moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8.5 8.5 0 1 1 9.5 4a7 7 0 0 0 10.5 10.5z"/></svg>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- ПОИСК -->
+    <div class="search-overlay" id="searchOverlay" hidden>
+        <div class="search-panel glass">
+            <div class="search-row">
+                <input type="search" id="searchInput" placeholder="Поиск по локомотивам и разделам…" autocomplete="off">
+                <button class="btn-ghost" id="searchClose" aria-label="Закрыть поиск">Закрыть</button>
+            </div>
+            <ul class="search-results" id="searchResults"></ul>
+        </div>
+    </div>
+
+    <main id="content">
+        <!-- ГЕРОЙ-БЛОК -->
+        <section class="hero" id="hero">
+            <div class="hero-bg" aria-hidden="true">
+                <div class="hero-rail hero-rail-1"></div>
+                <div class="hero-rail hero-rail-2"></div>
+                <div class="hero-train">
+                    <span class="t-loco"></span>
+                    <span class="t-wagon"></span>
+                    <span class="t-wagon"></span>
+                    <span class="t-wagon"></span>
+                </div>
+                <div class="hero-signal"></div>
+            </div>
+            <div class="container hero-inner">
+                <p class="hero-kicker">Интерактивная энциклопедия</p>
+                <h1 class="hero-title">История Российских железных дорог</h1>
+                <p class="hero-sub">От первой дороги Петербург — Царское Село до «Ласточек» и МЦД. Настоящие локомотивы, реальные дороги и честные технические данные.</p>
+                <div class="hero-actions">
+                    <a class="btn btn-primary" href="pages/history.html">Путешествие по истории</a>
+                    <a class="btn btn-ghost" href="pages/locomotives.html">Каталог локомотивов</a>
+                </div>
+            </div>
+        </section>
+
+        <!-- О ПРОЕКТЕ -->
+        <section class="section about">
+            <div class="container">
+                <h2 class="section-title reveal">Что это за проект</h2>
+                <p class="section-lead reveal">Это образовательный портал о железных дорогах России: здесь собраны проверенные факты о локомотивах, исторических эпохах и детских железных дорогах — включая особую страницу Красноярской ДЖД. Никаких выдуманных данных: всё сверено по Википедии, сайтам заводов и материалам РЖД.</p>
+            </div>
+        </section>
+
+        <!-- КАРТОЧКИ РАЗДЕЛОВ -->
+        <section class="section">
+            <div class="container">
+                <h2 class="section-title reveal">Разделы сайта</h2>
+                <div class="cards-grid" id="sectionsGrid"></div>
+            </div>
+        </section>
+
+        <!-- ИНТЕРЕСНЫЕ ФАКТЫ -->
+        <section class="section facts-section">
+            <div class="container">
+                <h2 class="section-title reveal">Знаешь ли ты?</h2>
+                <div class="facts-grid">
+                    <article class="fact-card glass reveal">
+                        <p class="fact-num">271 км/ч</p>
+                        <p class="fact-text">Мировой рекорд скорости для тепловозов: 5 октября 1993 года тепловоз ТЭП80-0002 прошёл участок Шлюз — Дорошиха на Октябрьской железной дороге. Рекорд не побит до сих пор.</p>
+                    </article>
+                    <article class="fact-card glass reveal">
+                        <p class="fact-num">9288 км</p>
+                        <p class="fact-text">Протяжённость Транссибирской магистрали от Москвы до Владивостока — самая длинная железная дорога мира.</p>
+                    </article>
+                    <article class="fact-card glass reveal">
+                        <p class="fact-num">1837</p>
+                        <p class="fact-text">Год открытия первой железной дороги России — линии Петербург — Царское Село.</p>
+                    </article>
+                    <article class="fact-card glass reveal">
+                        <p class="fact-num">1932</p>
+                        <p class="fact-text">Год открытия первой детской железной дороги в СССР — в Москве. Сегодня детские дороги работают от Калининграда до Дальнего Востока.</p>
+                    </article>
+                    <article class="fact-card glass reveal">
+                        <p class="fact-num">942</p>
+                        <p class="fact-text">Столько электровозов ЧС2 построил завод Škoda для железных дорог СССР — плюс 120 машин модификации ЧС2Т.</p>
+                    </article>
+                    <article class="fact-card glass reveal">
+                        <p class="fact-num">80%+</p>
+                        <p class="fact-text">Уровень локализации производства «Ласточек» на заводе «Уральские локомотивы» к 2017 году — поезда создавались по лицензии Siemens, но собирались в России.</p>
+                    </article>
+                </div>
+            </div>
+        </section>
+
+        <!-- ПОПУЛЯРНЫЕ ЛОКОМОТИВЫ -->
+        <section class="section">
+            <div class="container">
+                <h2 class="section-title reveal">Популярные локомотивы</h2>
+                <p class="section-lead reveal">Шесть машин, которые чаще всего ищут на сайте. Полный каталог — 19 серий — открывается в разделе «Локомотивы».</p>
+                <div class="loco-grid" id="popularLocos"></div>
+                <div class="section-more"><a class="btn btn-ghost" href="pages/locomotives.html">Открыть полный каталог</a></div>
+            </div>
+        </section>
+
+        <!-- ПОСЛЕДНИЕ ОБНОВЛЕНИЯ -->
+        <section class="section">
+            <div class="container">
+                <h2 class="section-title reveal">Последние добавленные материалы</h2>
+                <ul class="updates-list" id="updatesList"></ul>
+            </div>
+        </section>
+    </main>
+
+    <footer class="site-footer">
+        <div class="container footer-inner">
+            <div>
+                <p class="footer-title">История Российских железных дорог</p>
+                <p class="footer-note">Образовательный проект Льва Шахматова. Данные сверены по Википедии, сайтам заводов-изготовителей и материалам РЖД. Если факта нет в надёжных источниках — на сайте он честно помечается как недоступный.</p>
+            </div>
+            <div>
+                <p class="footer-title">Навигация</p>
+                <nav class="footer-nav">
+                    <a href="pages/history.html">История</a>
+                    <a href="pages/locomotives.html">Локомотивы</a>
+                    <a href="pages/children-railways.html">Детские ЖД</a>
+                    <a href="pages/quiz.html">Викторины</a>
+                </nav>
+            </div>
+            <p class="footer-copy">© <span id="yearNow"></span> Лев Шахматов. Соблюдение авторских прав на фотографии — приоритет проекта.</p>
+        </div>
+    </footer>
+
+    <button class="scroll-top" id="scrollTop" aria-label="Наверх" hidden>
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 19V6M6 12l6-6 6 6"/></svg>
+    </button>
+
+    <script src="script.js"></script>
+</body>
+</html>
