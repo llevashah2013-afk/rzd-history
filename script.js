@@ -34,6 +34,7 @@ window.LOCO_FILES = [
 window.CATEGORY_TITLES = { electric: "Электровоз", diesel: "Тепловоз", emu: "Электропоезд" };
 
 window.UPDATES = [
+    { date: "31.12.2026", text: "Снег исправлен: теперь он идёт всегда, пока включён зимний режим в настройках, и больше не прячется из-за настроек анимаций телефона." },
     { date: "31.12.2026", text: "3D-витрина: настоящие GLB-модели из открытой библиотеки (электровоз, тепловоз, скоростной поезд) — модели Kenney/Quaternius под лицензией CC0, взяты через репозиторий mint.gg. Если модель не подгрузилась, витрина покажет схематичную сцену." },
     { date: "31.12.2026", text: "Зимний режим теперь можно выключить в настройках (шестерёнка в шапке): тумблер «Зимний режим (снег)»." },
     { date: "31.12.2026", text: "Зимнее оформление: на сайте падает снег — он показывается только в декабре–феврале и отключается, если в системе включено «меньше движения»." },
@@ -169,25 +170,41 @@ function winterEnabled() {
 
 function initWinter() {
     if (!winterEnabled()) return;
-    if (document.querySelector(".winter-snow")) return;
-    const m = new Date().getMonth();
-    if (m !== 0 && m !== 1 && m !== 11) return;
-    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-    const count = window.innerWidth < 600 ? 40 : 90;
+    if (document.querySelector(".winter-snow-layer")) return;
+    const count = window.innerWidth < 600 ? 55 : 110;
     const wrap = document.createElement("div");
-    wrap.className = "winter-snow";
+    wrap.className = "winter-snow-layer";
     wrap.setAttribute("aria-hidden", "true");
+    /* Слой стилизуется инлайн — тогда системная настройка
+       «уменьшить движение» не может скрыть снег через CSS. */
+    wrap.style.cssText = "position:fixed;inset:0;z-index:30;pointer-events:none;overflow:hidden;";
+    const light = document.documentElement.getAttribute("data-theme") === "light";
+    const color = light ? "rgba(120, 150, 200, 0.9)" : "rgba(255, 255, 255, 0.95)";
+    const glow = light ? "0 0 5px rgba(120, 150, 200, 0.5)" : "0 0 6px rgba(255, 255, 255, 0.8)";
     for (let i = 0; i < count; i++) {
         const f = document.createElement("i");
-        const size = 2 + Math.random() * 5;
+        const size = 3 + Math.random() * 5;
+        f.style.cssText = "position:absolute;border-radius:50%;background:" + color
+            + ";box-shadow:" + glow + ";";
         f.style.left = (Math.random() * 100).toFixed(2) + "%";
         f.style.width = size.toFixed(1) + "px";
         f.style.height = size.toFixed(1) + "px";
-        f.style.opacity = (0.35 + Math.random() * 0.55).toFixed(2);
-        f.style.animationDuration = (8 + Math.random() * 9).toFixed(1) + "s";
-        f.style.animationDelay = (-Math.random() * 14).toFixed(1) + "s";
-        f.style.setProperty("--dx", Math.round(Math.random() * 80 - 40) + "px");
+        f.style.opacity = (0.4 + Math.random() * 0.55).toFixed(2);
         wrap.appendChild(f);
+        const dx = Math.round(Math.random() * 80 - 40);
+        f.animate(
+            [
+                { transform: "translate(0, -5vh)" },
+                { transform: "translate(" + (dx / 2).toFixed(0) + "px, 50vh)" },
+                { transform: "translate(" + dx + "px, 105vh)" }
+            ],
+            {
+                duration: Math.round(7000 + Math.random() * 9000),
+                iterations: Infinity,
+                delay: -Math.round(Math.random() * 16000),
+                easing: "linear"
+            }
+        );
     }
     document.body.appendChild(wrap);
 }
@@ -270,7 +287,7 @@ function initGlassSettings() {
                     <i></i>
                 </span>
             </label>
-            <p class="glass-hint">Снег идёт только в декабре–феврале. Выключи тумблер, если мешает, — он сразу исчезнет.</p>
+            <p class="glass-hint">Снег идёт, пока включён зимний режим. Выключи тумблер, если мешает, — он сразу исчезнет.</p>
         </div>`;
     document.body.appendChild(panel);
 
@@ -317,7 +334,7 @@ function initGlassSettings() {
             storeSet(WINTER_KEY, e.target.checked ? "1" : "0");
             if (e.target.checked) initWinter();
             else {
-                const w = document.querySelector(".winter-snow");
+                const w = document.querySelector(".winter-snow-layer");
                 if (w) w.remove();
             }
         });
