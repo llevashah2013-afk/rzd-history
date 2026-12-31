@@ -65,14 +65,11 @@
     </div>
 
     <main id="content">
-        <section class="page-hero">
+        <section class="page-hero sim-hero">
             <div class="container">
                 <p class="breadcrumbs"><a href="../index.html">Главная</a> · Симулятор ВЛ-80</p>
                 <h1 class="page-title">Симулятор управления ВЛ-80</h1>
-                <p class="page-lead">Восьмиосный грузовой электровоз переменного тока в твоих руках: подними пантограф, включи главный выключатель, поставь реверсор и доведи поезд до станции «Луговая». Штурвал контроллера, кран машиниста и тифон — всё как в кабине.</p>
-                <div class="notice-3d">
-                    <span><strong>Честно о симуляторе:</strong> это учебная игра, а не тренажёр РЖД — динамика упрощена и ускорена примерно втрое, приборы условные. Кнопки и порядок запуска повторяют реальную последовательность на ВЛ-80: пантограф → главный выключатель → реверсор → тяга. Факты о ВЛ-80 в конце страницы — справочные, точные цифры сверяй по справочникам.</span>
-                </div>
+                <p class="page-lead">Подними пантограф, включи главный выключатель и доведи поезд до станции «Луговая».</p>
             </div>
         </section>
 
@@ -98,7 +95,7 @@
                                     <text x="60" y="90" class="gauge-num" id="numSpeed">0</text>
                                     <text x="60" y="106" class="gauge-unit">км/ч</text>
                                 </svg>
-                                <p class="gauge-cap">Скоростемер</p>
+                                <p class="gauge-cap">Скорость</p>
                             </div>
                             <div class="gauge">
                                 <svg viewBox="0 0 120 120" aria-hidden="true">
@@ -110,25 +107,6 @@
                                 </svg>
                                 <p class="gauge-cap">Амперметр</p>
                             </div>
-                        </div>
-                        <div class="sim-minigauges" aria-hidden="true">
-                            <div class="mgu">
-                                <svg viewBox="0 0 60 60"><circle cx="30" cy="30" r="26" class="mgu-face"/><line x1="30" y1="30" x2="30" y2="9" class="mgu-needle" transform="rotate(-35 30 30)"/><circle cx="30" cy="30" r="3" class="mgu-hub"/></svg>
-                                <p class="mgu-cap">ГР</p>
-                            </div>
-                            <div class="mgu">
-                                <svg viewBox="0 0 60 60"><circle cx="30" cy="30" r="26" class="mgu-face"/><line x1="30" y1="30" x2="30" y2="9" class="mgu-needle" transform="rotate(5 30 30)"/><circle cx="30" cy="30" r="3" class="mgu-hub"/></svg>
-                                <p class="mgu-cap">ТЦ</p>
-                            </div>
-                            <div class="mgu">
-                                <svg viewBox="0 0 60 60"><circle cx="30" cy="30" r="26" class="mgu-face"/><line x1="30" y1="30" x2="30" y2="9" class="mgu-needle" transform="rotate(-60 30 30)"/><circle cx="30" cy="30" r="3" class="mgu-hub"/></svg>
-                                <p class="mgu-cap">ТМ</p>
-                            </div>
-                            <div class="mgu">
-                                <svg viewBox="0 0 60 60"><circle cx="30" cy="30" r="26" class="mgu-face"/><line x1="30" y1="30" x2="30" y2="9" class="mgu-needle" transform="rotate(20 30 30)"/><circle cx="30" cy="30" r="3" class="mgu-hub"/></svg>
-                                <p class="mgu-cap">УР</p>
-                            </div>
-                            <p class="mgu-note">ГР · ТЦ · ТМ · УР — условные манометры, как на пульте ВЛ-80</p>
                         </div>
                         <div class="sim-lamps">
                             <span class="lamp-wrap"><i class="lamp" id="lampPant"></i>Пантограф</span>
@@ -168,19 +146,22 @@
                                     <input type="range" id="brakeRange" class="crane-range" min="0" max="100" step="5" value="0">
                                     <p class="sim-block-hint">Вниз — отпустить, вверх — экстренное торможение</p>
                                 </div>
+                                <div class="sim-block sim-block-rbm">
+                                    <p class="sim-block-title">Бдительность машиниста</p>
+                                    <button type="button" id="btnRbm" class="sim-key sim-key-rbm">Бдительность (РБМ)</button>
+                                </div>
                             </div>
                             <div class="sim-block sim-block-wide">
                                 <p class="sim-block-title">Кнопки пульта</p>
                                 <div class="sim-keys">
                                     <button type="button" class="sim-key sim-key-pant" id="btnPantR">Пантограф задний</button>
                                     <button type="button" class="sim-key sim-key-pant" id="btnPantF">Пантограф передний</button>
-                                    <button type="button" class="sim-key sim-key-gray" id="btnLight">Буферный фонарь</button>
                                     <button type="button" class="sim-key sim-key-blue" id="btnGv">Главный выключатель</button>
+                                    <button type="button" class="sim-key sim-key-blue" id="btnLight">Буферный фонарь</button>
                                     <button type="button" class="sim-key sim-key-blue sim-key-horn" id="btnHorn">Тифон (гудок)</button>
-                                    <button type="button" class="sim-key sim-key-fire" id="btnFire" disabled>Экстренное тушение отсека</button>
-                                    <button type="button" class="sim-key sim-key-gray" id="btnSand">Подача песка</button>
-                                    <button type="button" class="sim-key sim-key-rbm" id="btnRbm">Бдительность (РБМ)</button>
+                                    <button type="button" class="sim-key sim-key-blue" id="btnSand">Подача песка</button>
                                     <button type="button" class="sim-key sim-key-blue" id="btnWeather">Дождь: вкл</button>
+                                    <button type="button" class="sim-key sim-key-fire" id="btnFire" disabled>Экстренное тушение отсека</button>
                                     <button type="button" class="sim-key sim-key-blue" id="btnReset">Сброс поездки</button>
                                 </div>
                             </div>
@@ -200,6 +181,11 @@
                         <li>Перед станцией «Луговая» тормози краном и остановись в створе — чем точнее, тем больше очков.</li>
                     </ol>
                     <p class="sim-help-keys">Клавиши: ↑/↓ — позиция контроллера, Space — тифон (держи), B — бдительность (РБМ).</p>
+                </div>
+                <div class="sim-help glass sim-about">
+                    <p class="sim-help-title">Честно о симуляторе</p>
+                    <p>Это учебная игра, а не тренажёр РЖД — динамика упрощена и ускорена примерно втрое, приборы условные. Кнопки и порядок запуска повторяют реальную последовательность на ВЛ-80: пантограф → главный выключатель → реверсор → тяга. Факты о ВЛ-80 — справочные, точные цифры сверяй по справочникам.</p>
+                    <p>Пульт свёрстан по образцу: слева рукоятка тяги и реверсор, справа кран машиниста и кнопка бдительности, в центре кнопки пульта — токоприёмники, подача песка и экстренное тушение отсека.</p>
                 </div>
             </div>
         </section>
