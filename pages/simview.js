@@ -6,6 +6,7 @@
   const canvas = document.getElementById("simView");
   if (!canvas) return;
   const ctx = canvas.getContext("2d");
+  const ST_FALLBACK = [{ km: 5, name: "Разъезд Сортировочный" }, { km: 10, name: "Островная" }, { km: 15, name: "Луговая", final: true }];
   let dpr = 1, W = 0, H = 0, horizon = 0;
   let st = { v: 0, dist: 0, light: false };
   window.SimView = {
@@ -355,7 +356,7 @@
   }
   function drawStations() {
     const zc = st.dist * 1000;
-    for (const s of STATIONS) {
+    for (const s of (window.SimStations || ST_FALLBACK)) {
       const dz0 = s.km * 1000 - zc;
       if (dz0 <= -70 || dz0 > 260) continue;
       const c = curveOff(s.km * 1000);
