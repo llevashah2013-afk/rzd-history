@@ -1,130 +1,157 @@
-/* Скоростемер в углу экрана и «книжка» руководства (v1).
-   Подключение: <script src="simdash.js"></script> после vl80sim.js.
-   Спидометр обновляется вызовом window.SimDash.set(v) из vl80sim.js;
-   на случай, если вызов не дойдёт, есть резервный опрос цифры спидометра пульта.
-   Книжка: кнопка «Руководство» на пульте открывает руководство
-   «Запуск и эксплуатация электровоза ВЛ-80» — 5 глав с перелистыванием. */
+/* Скоростемер и книжка «Запуск и эксплуатация электровоза ВЛ-80».
+   Спидометр: круглый прибор с кремовым циферблатом и красной стрелкой; на ПК закреплён
+   в правом верхнем углу экрана, на телефоне — блок внутри пульта (см. vl80sim.css).
+   Книжка: 5 глав с перелистыванием, открывается кнопкой «Руководство (книжка)». */
 "use strict";
+
 (function () {
-    /* ---------- скоростемер ---------- */
-    let dash = document.getElementById("simDash");
-    if (!dash) {
-        dash = document.createElement("div");
-        dash.className = "sim-speedo";
+    /* ================= Скоростемер ================= */
+    function buildDash() {
+        if (document.getElementById("simDash")) return;
+        const dash = document.createElement("div");
         dash.id = "simDash";
-        dash.setAttribute("aria-label", "Скоростемер ВЛ-80");
-        let ticks = "";
+        dash.className = "sim-speedo";
+        let marks = "";
         for (let i = 0; i <= 12; i++) {
-            const a = (-120 + i * 20) * Math.PI / 180;
             const big = i % 3 === 0;
-            const r1 = big ? 38 : 42;
-            ticks += '<line class="' + (big ? "ss-big" : "") + '" x1="' + (60 + r1 * Math.sin(a)).toFixed(1) + '" y1="' + (60 - r1 * Math.cos(a)).toFixed(1) + '" x2="' + (60 + 48 * Math.sin(a)).toFixed(1) + '" y2="' + (60 - 48 * Math.cos(a)).toFixed(1) + '"/>';
+            const a = (-120 + i * 20) * Math.PI / 180;
+            const r1 = big ? 38 : 43;
+            const x1 = 60 + r1 * Math.sin(a), y1 = 60 - r1 * Math.cos(a);
+            const x2 = 60 + 48 * Math.sin(a), y2 = 60 - 48 * Math.cos(a);
+            marks += '<line class="' + (big ? "ss-big" : "") + '" x1="' + x1.toFixed(1) + '" y1="' + y1.toFixed(1) + '" x2="' + x2.toFixed(1) + '" y2="' + y2.toFixed(1) + '"/>';
             if (big) {
-                ticks += '<text x="' + (60 + 28 * Math.sin(a)).toFixed(1) + '" y="' + (60 - 28 * Math.cos(a) + 3.5).toFixed(1) + '" class="ss-mark">' + (i * 10) + '</text>';
+                const rx = 60 + 30 * Math.sin(a), ry = 60 - 30 * Math.cos(a);
+                marks += '<text class="ss-mark" x="' + rx.toFixed(1) + '" y="' + (ry + 3).toFixed(1) + '">' + (i * 10) + '</text>';
             }
         }
-        dash.innerHTML = '<svg viewBox="0 0 120 120" aria-hidden="true">'
-            + '<circle cx="60" cy="60" r="57" class="ss-body"/>'
-            + '<circle cx="60" cy="60" r="50" class="ss-face"/>'
-            + '<g id="ssTicks">' + ticks + '</g>'
-            + '<text x="60" y="44" class="ss-num" id="ssNum">0</text>'
-            + '<text x="60" y="55" class="ss-unit">км/ч</text>'
-            + '<line id="ssNeedle" x1="60" y1="60" x2="60" y2="17" class="ss-needle" transform="rotate(-120 60 60)"/>'
-            + '<circle cx="60" cy="60" r="5" class="ss-hub"/>'
-            + '<text x="60" y="96" class="ss-cap">ВЛ-80</text>'
-            + '</svg>';
-        document.body.appendChild(dash);
+        dash.innerHTML =
+            '<svg viewBox="0 0 120 120" aria-hidden="true">' +
+            '<circle class="ss-body" cx="60" cy="60" r="58"/>' +
+            '<circle class="ss-face" cx="60" cy="60" r="52"/>' +
+            marks +
+            '<line id="ssNeedle" class="ss-needle" x1="60" y1="66" x2="60" y2="16" transform="rotate(-120 60 60)"/>' +
+            '<circle class="ss-hub" cx="60" cy="60" r="4"/>' +
+            '<text class="ss-num" id="ssNum" x="60" y="88">0</text>' +
+            '<text class="ss-unit" x="60" y="99">км/ч</text>' +
+            '<text class="ss-cap" x="60" y="108">ВЛ-80</text>' +
+            '</svg>';
+        const panel = document.querySelector(".sim-panel");
+        (panel || document.body).appendChild(dash);
     }
-    const ssNeedle = document.getElementById("ssNeedle");
-    const ssNum = document.getElementById("ssNum");
+
     let shown = 0;
-    function set(v) {
-        shown += (v - shown) * 0.4;
-        if (Math.abs(v - shown) < 0.3) shown = v;
-        ssNeedle.setAttribute("transform", "rotate(" + (-120 + Math.min(120, Math.max(0, shown)) / 120 * 240).toFixed(1) + " 60 60)");
-        ssNum.textContent = String(Math.round(shown));
+    function setSpeed(v) {
+        shown += Math.max(-12, Math.min(12, (v - shown) * 0.4));
+        if (Math.abs(v - shown) < 0.5) shown = v;
+        const n = document.getElementById("ssNeedle");
+        if (n) n.setAttribute("transform", "rotate(" + (-120 + Math.min(120, Math.max(0, shown)) / 120 * 240).toFixed(1) + " 60 60)");
+        const t = document.getElementById("ssNum");
+        if (t) t.textContent = String(Math.round(shown));
     }
-    window.SimDash = { set: set };
+
+    buildDash();
+    setSpeed(0);
     setInterval(function () {
         const el = document.getElementById("numSpeed");
-        if (el) set(parseFloat(el.textContent) || 0);
+        if (el) setSpeed(parseFloat(el.textContent) || 0);
     }, 300);
 
-    /* ---------- книжка «Запуск и эксплуатация электровоза ВЛ-80» ---------- */
-    const pages = [
-        { h: "Глава 1. Перед отправкой", items: [
-            "Осмотри экипаж: у ВЛ-80 две секции и восемь осей, тяговые двигатели питаются от контактной сети 25 кВ, 50 Гц.",
-            "Пантографы на реальном ВЛ-80 поднимают по секциям — в нашей игре достаточно одного.",
-            "Проверь тормоз: кран машиниста держит тормозную магистраль в рабочем положении.",
-            "Прожектор включай перед переездами и станциями, а тифон — клавишей Space."
-        ] },
-        { h: "Глава 2. Запуск", items: [
-            "Подними пантограф — на секцию придёт 25 кВ.",
-            "Включи главный выключатель (БВ): гаснет дуга, запускаются преобразователи и мотор-вентиляторы — около 2 секунд.",
-            "Лампа «Сеть 25 кВ» мигает, пока идёт запуск, затем горит ровно — машина готова к тяге.",
-            "Реверсор переключают только на стоянке: «Вперёд» или «Назад».",
-            "Отпусти тормоз краном машиниста (ползунок к 0), затем давай тягу: М1–М4 — маневровые позиции, Х5–Х33 — ходовые.",
-            "Не превышай 110 км/ч — конструктивная скорость ВЛ-80."
-        ] },
-        { h: "Глава 3. В пути: бдительность", items: [
-            "Система бдительности (РБМ/ЭПК) проверяет машиниста каждые 30–40 секунд движения.",
-            "Когда оранжевая кнопка «Бдительность (РБМ)» начинает мигать — у тебя 3 секунды: нажми её или клавишу B.",
-            "Не успел — ЭПК сработает автоматически: тяга снимается, включается экстренное торможение.",
-            "После автостопа отпусти тормоз и продолжай поездку.",
-            "В реальной кабине РБМ связана со светофором АЛСН: любой смене сигнала сопутствует проверка бдительности."
-        ] },
-        { h: "Глава 4. Пожар в отсеке", items: [
-            "Редкий, но опасный случай: дым и огонь в двигательном отсеке.",
-            "При пожаре тяга отключается автоматически — безопасность важнее скорости.",
-            "Найди красную кнопку «Экстренное тушение отсека» и нажми её не позднее 10 секунд.",
-            "Не успел — поездку прервут до прибытия. После «Сброса поездки» можно начать заново."
-        ] },
-        { h: "Глава 5. Остановка", items: [
-            "Станция «Луговая» — конечная: остановись в створе ±250 метров.",
-            "Тормози заранее: сбрось позиции по порядку до М, затем работай краном машиниста.",
-            "Очки: из 100 вычитается ошибка остановки — метры, делённые на пять.",
-            "После поездки нажми «Сброс поездки» — и снова в путь."
-        ] }
-    ];
-    let overlay = null, pageNum = 0;
-    function renderPage() {
-        const p = pages[pageNum];
-        overlay.querySelector(".book-page").innerHTML = "<h3>" + p.h + "</h3><ul>"
-            + p.items.map(function (s) { return "<li>" + s + "</li>"; }).join("") + "</ul>";
-        overlay.querySelector(".book-num").textContent = "Страница " + (pageNum + 1) + " из " + pages.length;
-        overlay.querySelector(".book-prev").disabled = pageNum === 0;
-        overlay.querySelector(".book-next").disabled = pageNum === pages.length - 1;
-    }
-    function openBook() {
-        if (!overlay) {
-            overlay = document.createElement("div");
-            overlay.className = "book-overlay";
-            overlay.hidden = true;
-            overlay.innerHTML = '<div class="book-modal" role="dialog" aria-modal="true">'
-                + '<div class="book-cover"><h2>Запуск и эксплуатация электровоза ВЛ-80</h2>'
-                + '<p>Учебное руководство проекта «Железные дороги России» · авторство Qwaak</p></div>'
-                + '<div class="book-page"></div>'
-                + '<div class="book-nav">'
-                + '<button type="button" class="book-prev">‹ Назад</button>'
-                + '<span class="book-num"></span>'
-                + '<button type="button" class="book-next">Далее ›</button>'
-                + '</div></div>';
-            document.body.appendChild(overlay);
-            overlay.querySelector(".book-prev").addEventListener("click", function () { if (pageNum > 0) { pageNum--; renderPage(); } });
-            overlay.querySelector(".book-next").addEventListener("click", function () { if (pageNum < pages.length - 1) { pageNum++; renderPage(); } });
-            overlay.addEventListener("click", function (e) { if (e.target === overlay) overlay.hidden = true; });
+    window.SimDash = { set: setSpeed };
+
+    /* ================= Книжка-руководство ================= */
+    const CHAPTERS = [
+        {
+            title: "Глава 1. Перед отправкой",
+            items: [
+                "Осмотри локомотив: ВЛ-80 — восьмиосный электровоз переменного тока 25 кВ, 50 Гц. Обе секции сцеплены жёстко: управляем как одним локомотивом.",
+                "Проверь тормоза: в поездном положении ручки крана машиниста тормоз должен держать состав. Отпуск — только по команде.",
+                "Помни про вес: грузовой состав из 57 вагонов разгоняется медленно и тормозит долго — заранее планируй остановку."
+            ]
+        },
+        {
+            title: "Глава 2. Запуск",
+            items: [
+                "Подними пантограф кнопкой — на ВЛ-80 их два, передний и задний. Без пантографа электроэнергии нет.",
+                "Включи главный выключатель (БВ): он подаст 25 кВ на тяговые преобразователи. Лампа мигает около 2 секунд, пока запускаются преобразователи и вентиляторы, потом загорается ровно.",
+                "Реверсор переключают только на стоянке: «Назад», «Нейтраль», «Вперёд».",
+                "Крути штурвал контроллера: М1–М4 — маневровые позиции для трогания, Х5–Х33 — ходовые для разгона. Конструктивная скорость ВЛ-80 — 110 км/ч, выше не поднимай."
+            ]
+        },
+        {
+            title: "Глава 3. Бдительность машиниста (РБМ)",
+            items: [
+                "Устройство безопасности следит, не уснул ли машинист: каждые 30–40 секунд оно требует подтверждения бдительности.",
+                "Когда оранжевая кнопка мигает — нажми её (или клавишу B) в течение 3 секунд.",
+                "Не успел — срабатывает автостоп ЭПК: тяга снимается, поезд экстренно тормозит. Так же это работает и в реальной кабине."
+            ]
+        },
+        {
+            title: "Глава 4. Пожар в отсеке",
+            items: [
+                "Если из двигательного отсека пошёл дым — счёт на секунды: у тебя 10 секунд, чтобы нажать красную кнопку «Экстренное тушение отсека».",
+                "Во время пожара тяга отключается автоматически: сначала потуши очаг, потом разгоняйся заново.",
+                "Не потушил — поездка прервана. В реальности пожар на локомотиве — самая страшная неисправность, поэтому на ВЛ-80 огнетушители установлены в каждой секции."
+            ]
+        },
+        {
+            title: "Глава 5. Остановка на станции",
+            items: [
+                "К станции «Луговая» подойди заранее со сниженной скоростью: тормозной путь грузового поезда — сотни метров.",
+                "Тормози краном машиниста плавно: чем раньше начал торможение, тем мягче остановка.",
+                "Остановись в створе платформы ±250 м: чем точнее остановка, тем выше очки. 100 очков — идеально в створ."
+            ]
         }
-        pageNum = 0;
-        renderPage();
-        overlay.hidden = false;
+    ];
+
+    let page = 0;
+    let overlay = null;
+
+    function renderPage() {
+        const ch = CHAPTERS[page];
+        const body = overlay.querySelector(".book-page");
+        body.innerHTML = "<h3>" + ch.title + "</h3><ul>" + ch.items.map(function (s) { return "<li>" + s + "</li>"; }).join("") + "</ul>";
+        overlay.querySelector(".book-prev").disabled = page === 0;
+        overlay.querySelector(".book-next").disabled = page === CHAPTERS.length - 1;
+        overlay.querySelector(".book-num").textContent = "Страница " + (page + 1) + " из " + CHAPTERS.length;
     }
-    const keys = document.querySelector(".sim-keys");
-    if (keys) {
+
+    function openBook() {
+        if (overlay) return;
+        overlay = document.createElement("div");
+        overlay.className = "book-overlay";
+        overlay.innerHTML =
+            '<div class="book-modal" role="dialog" aria-label="Руководство машиниста">' +
+            '<div class="book-cover"><h2>Запуск и эксплуатация электровоза ВЛ-80</h2><p>Руководство машиниста · учебное издание проекта Qwaak</p></div>' +
+            '<div class="book-page"></div>' +
+            '<div class="book-nav"><button type="button" class="book-prev">‹ Назад</button><span class="book-num"></span><button type="button" class="book-next">Далее ›</button></div>' +
+            '</div>';
+        document.body.appendChild(overlay);
+        overlay.addEventListener("click", function (e) { if (e.target === overlay) closeBook(); });
+        overlay.querySelector(".book-prev").addEventListener("click", function () { if (page > 0) { page--; renderPage(); } });
+        overlay.querySelector(".book-next").addEventListener("click", function () { if (page < CHAPTERS.length - 1) { page++; renderPage(); } });
+        renderPage();
+    }
+
+    function closeBook() {
+        if (overlay) { overlay.remove(); overlay = null; }
+    }
+
+    function addBookButton() {
+        if (document.getElementById("btnBook")) return;
+        const keys = document.querySelector(".sim-keys");
+        if (!keys) return;
         const b = document.createElement("button");
         b.type = "button";
+        b.id = "btnBook";
         b.className = "sim-key sim-key-book";
         b.textContent = "Руководство (книжка)";
-        b.addEventListener("click", openBook);
+        b.addEventListener("click", function () {
+            if (window.SimAudio) window.SimAudio.click();
+            openBook();
+        });
         keys.appendChild(b);
     }
+
+    addBookButton();
+    document.addEventListener("keydown", function (e) { if (e.key === "Escape") closeBook(); });
 })();
