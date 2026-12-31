@@ -1,12 +1,14 @@
-/* Симулятор управления ВЛ-80 — учебная игра-кабина (v2).
+/* Симулятор управления ВЛ-80 — учебная игра-кабина (v3).
    Динамика упрощена и ускорена примерно втрое, приборы условные.
    Порядок запуска повторяет реальный: пантограф -> ГВ -> реверсор -> тяга.
-   Сцена: параллакс-ландшафт, кривая перегона, контактная сеть, светофоры.
-   Звук: Web Audio — гул двигателей, стук колёс на стыках, шипение тормозов,
-   пшик ГВ, щелчки контроллера, держащийся тифон. */
+   Звуковой движок — в pages/simaudio.js (window.SimAudio).
+   Сцена v3: небо с солнцем/облаками/птицами, параллакс-холмы с дымкой и
+   лесополосой, поля, ели, платформы с навесами у станций, пешеходные мосты,
+   кривая перегона, контактная сеть, светофоры, трава у насыпи.
 "use strict";
 
 (function () {
+    const SA = window.SimAudio;
     const canvas = document.getElementById("simView");
     if (!canvas) return;
     const ctx = canvas.getContext("2d");
@@ -15,7 +17,7 @@
     const POS_LABELS = ["0 (о)"];
     for (let i = 1; i <= 4; i++) POS_LABELS.push("М" + i);
     for (let i = 1; i <= 33; i++) POS_LABELS.push("Х" + i);
-    const NPOS = POS_LABELS.length; /* 38: 0 + 4 маневровые + 33 ходовые */
+    const NPOS = POS_LABELS.length;
 
     const STATIONS = [
         { km: 5, name: "Разъезд Сортировочный" },
@@ -27,7 +29,7 @@
         pos: 0, rev: "n", pantR: false, pantF: false, gv: false,
         brake: 0, light: false, v: 0, dist: 0,
         msg: "Подняй пантограф и включи главный выключатель.",
-        passed: [], ended: false, score: null
+        passed: [], ended: false, score: null, lastJoint: -1
     };
 
     /* ---------- DOM ---------- */
@@ -42,7 +44,7 @@
     const posUp = $("posUp"), posDown = $("posDown");
     const revBtns = document.querySelectorAll(".rev-btn");
 
-    /* детерминированный псевдослучайный хеш — сцена не мигает между кадрами */
+    /* детерминированный хеш — сцена не мигает между кадрами */
     function hash(n) {
         const s = Math.sin(n * 127.1 + 311.7) * 43758.5453;
         return s - Math.floor(s);
@@ -64,157 +66,6 @@
     }
     buildTicks($("ticksSpeed"), 12);
     buildTicks($("ticksAmp"), 12);
-
-    /* ================== звуковой движок ================== */
-    let AC = null, master = null, noiseBuf = null;
-    function ensureAudio() {
-        if (!AC) {
-            try {
-                AC = new (window.AudioContext || window.webkitAudioContext)();
-                master = AC.createGain();
-                master.gain.value = 0.9;
-                master.connect(AC.destination);
-                const len = AC.sampleRate * 2;
-                noiseBuf = AC.createBuffer(1, len, AC.sampleRate);
-                const d = noiseBuf.getChannelData(0);
-                for (let i = 0; i < len; i++) d[i] = Math.random() * 2 - 1;
-            } catch (e) { AC = null; }
-        }
-        if (AC && AC.state === "suspended") AC.resume();
-        return AC;
-    }
-
-    function noiseBurst(dur, fType, freq, q, vol, delay) {
-        const ac = ensureAudio();
-        if (!ac) return;
-        const t0 = ac.currentTime + (delay || 0);
-        const src = ac.createBufferSource();
-        src.buffer = noiseBuf;
-        src.loop = true;
-        const fl = ac.createBiquadFilter();
-        fl.type = fType; fl.frequency.value = freq; fl.Q.value = q || 1;
-        const g = ac.createGain();
-        g.gain.setValueAtTime(vol, t0);
-        g.gain.exponentialRampToValueAtTime(0.0001, t0 + dur);
-        src.connect(fl).connect(g).connect(master);
-        src.start(t0);
-        src.stop(t0 + dur + 0.05);
-    }
-
-    function keyClick() { /* щелчок контроллера при смене позиции */
-        const ac = ensureAudio();
-        if (!ac) return;
-        const t0 = ac.currentTime;
-        const o = ac.createOscillator(), g = ac.createGain();
-        o.type = "square"; o.frequency.value = 900;
-        g.gain.setValueAtTime(0.05, t0);
-        g.gain.exponentialRampToValueAtTime(0.0001, t0 + 0.04);
-        o.connect(g).connect(master);
-        o.start(t0); o.stop(t0 + 0.05);
-    }
-
-    function clack(v) { /* стук колёс на стыках рельсов: тук-тук */
-        const vol = Math.min(0.3, 0.05 + Math.abs(v) * 0.003);
-        noiseBurst(0.07, "lowpass", 480, 1, vol);
-        noiseBurst(0.05, "lowpass", 380, 1, vol * 0.55, 0.13);
-    }
-
-    function airPuff() { /* пшик сжатого воздуха: ГВ, кран */
-        noiseBurst(0.5, "bandpass", 1800, 0.7, 0.13);
-    }
-
-    function brakeHiss(release) { /* шипение тормозов при изменении крана */
-        noiseBurst(release ? 0.9 : 0.4, "highpass", 1400, 0.7, 0.07);
-    }
-
-    /* гул тяговых двигателей + вент */
-    let hum = null;
-    function humOn() {
-        const ac = ensureAudio();
-        if (!ac || hum) return;
-        const g = ac.createGain(); g.gain.value = 0.012;
-        const fl = ac.createBiquadFilter(); fl.type = "lowpass"; fl.frequency.value = 420;
-        const o1 = ac.createOscillator(); o1.type = "sawtooth"; o1.frequency.value = 60;
-        const o2 = ac.createOscillator(); o2.type = "sawtooth"; o2.frequency.value = 90;
-        const g2 = ac.createGain(); g2.gain.value = 0.4;
-        o1.connect(fl); o2.connect(g2).connect(fl);
-        fl.connect(g).connect(master);
-        o1.start(); o2.start();
-        hum = { o1: o1, o2: o2, g: g, fl: fl };
-    }
-    function humOff() {
-        if (!hum) return;
-        try { hum.o1.stop(); hum.o2.stop(); } catch (e) { }
-        hum = null;
-    }
-    function humSet(vol, freq) {
-        if (!hum) return;
-        const now = AC.currentTime;
-        hum.g.gain.setTargetAtTime(vol, now, 0.25);
-        hum.o1.frequency.setTargetAtTime(freq, now, 0.3);
-        hum.o2.frequency.setTargetAtTime(freq * 1.5, now, 0.3);
-        hum.fl.frequency.setTargetAtTime(380 + freq * 2.2, now, 0.3);
-    }
-
-    /* постоянный шум хода поезда (стук об колёса, ветер) */
-    let roll = null;
-    function rollOn() {
-        const ac = ensureAudio();
-        if (!ac || roll) return;
-        const src = ac.createBufferSource(); src.buffer = noiseBuf; src.loop = true;
-        const fl = ac.createBiquadFilter(); fl.type = "lowpass"; fl.frequency.value = 340;
-        const g = ac.createGain(); g.gain.value = 0;
-        src.connect(fl).connect(g).connect(master);
-        src.start();
-        roll = { g: g, fl: fl };
-    }
-    function rollSet(vol, freq) {
-        if (!roll) return;
-        roll.g.gain.setTargetAtTime(vol, AC.currentTime, 0.2);
-        roll.fl.frequency.setTargetAtTime(freq, AC.currentTime, 0.2);
-    }
-    function rollOff() {
-        if (!roll) return;
-        try { roll.g.gain.setTargetAtTime(0, AC.currentTime, 0.3); } catch (e) { }
-        const r = roll; roll = null;
-        setTimeout(function () { try { r.g.disconnect(); } catch (e) { } }, 1200);
-    }
-
-    /* держащийся тифон: два тона + призвук воздуха */
-    let horn = null;
-    function hornStart() {
-        const ac = ensureAudio();
-        if (!ac || horn) return;
-        const t0 = ac.currentTime;
-        const g = ac.createGain();
-        g.gain.setValueAtTime(0.0001, t0);
-        g.gain.exponentialRampToValueAtTime(0.2, t0 + 0.09);
-        const parts = [[311, 1], [415, 0.85], [622, 0.3]].map(function (p) {
-            const o = ac.createOscillator(), og = ac.createGain();
-            o.type = "triangle"; o.frequency.value = p[0];
-            og.gain.value = p[1];
-            o.connect(og).connect(g);
-            o.start(t0);
-            return o;
-        });
-        const ns = ac.createBufferSource(); ns.buffer = noiseBuf; ns.loop = true;
-        const nf = ac.createBiquadFilter(); nf.type = "bandpass"; nf.frequency.value = 800; nf.Q.value = 0.8;
-        const ng = ac.createGain(); ng.gain.value = 0.05;
-        ns.connect(nf).connect(ng).connect(g); ns.start(t0);
-        g.connect(master);
-        horn = { g: g, oscs: parts.concat([ns]) };
-        btnHorn.classList.add("on");
-    }
-    function hornStop() {
-        if (!horn || !AC) return;
-        const now = AC.currentTime;
-        horn.g.gain.setTargetAtTime(0.0001, now, 0.07);
-        const h = horn; horn = null;
-        setTimeout(function () {
-            h.oscs.forEach(function (o) { try { o.stop(); } catch (e) { } });
-        }, 500);
-        btnHorn.classList.remove("on");
-    }
 
     /* ---------- физика ---------- */
     function tractionRel(pos) {
@@ -256,7 +107,6 @@
 
         if (Math.abs(st.v) > 110) say("Внимание! Превышена конструктивная скорость 110 км/ч — сбрось позицию.");
 
-        /* станции */
         for (const s of STATIONS) {
             if (Math.abs(st.dist - s.km) < 0.05 && st.passed.indexOf(s.km) === -1 && Math.abs(st.v) > 0.5) {
                 st.passed.push(s.km);
@@ -271,11 +121,10 @@
             say("Поздравляю, машинист! Остановка в створе «Луговой»: ошибка " + errM + " м, очки: " + st.score + "/100.");
         }
 
-        /* стук колёс на стыках (звено 25 м) */
         const joint = Math.floor(Math.abs(st.dist) * 1000 / 25);
         if (joint !== st.lastJoint && Math.abs(st.v) > 1) {
             st.lastJoint = joint;
-            clack(st.v);
+            SA.clack(st.v);
         } else if (joint !== st.lastJoint) st.lastJoint = joint;
     }
 
@@ -299,8 +148,14 @@
         return [W / 2 + x * s, horizon + (camH - y) * s];
     }
 
-    /* плавная кривая перегона */
     function curveOff(worldZ) { return 9 * Math.sin(worldZ / 620 * Math.PI * 2); }
+
+    function poly(points) {
+        ctx.beginPath();
+        for (let k = 0; k < points.length; k++) k ? ctx.lineTo(points[k][0], points[k][1]) : ctx.moveTo(points[0][0], points[0][1]);
+        ctx.closePath();
+        ctx.fill();
+    }
 
     function drawSky(time) {
         const sky = ctx.createLinearGradient(0, 0, 0, horizon);
@@ -309,7 +164,6 @@
         sky.addColorStop(1, "#e9ddc8");
         ctx.fillStyle = sky;
         ctx.fillRect(0, 0, W, horizon + 2);
-        /* солнце */
         const sx = W * 0.74, sy = horizon * 0.4;
         const sg = ctx.createRadialGradient(sx, sy, 2, sx, sy, 46 * dpr);
         sg.addColorStop(0, "rgba(255,244,200,0.95)");
@@ -317,10 +171,14 @@
         sg.addColorStop(1, "rgba(255,236,170,0)");
         ctx.fillStyle = sg;
         ctx.fillRect(sx - 60 * dpr, sy - 60 * dpr, 120 * dpr, 120 * dpr);
-        /* облака: детерминированные, слегка плывут */
+        const warm = ctx.createRadialGradient(sx, sy, 10, sx, sy, W * 0.8);
+        warm.addColorStop(0, "rgba(255,222,150,0.10)");
+        warm.addColorStop(1, "rgba(255,222,150,0)");
+        ctx.fillStyle = warm;
+        ctx.fillRect(0, 0, W, horizon);
         for (let i = 0; i < 4; i++) {
             const span = W + 360 * dpr;
-            let cx = ((i * span / 4 + time * 0.004 - st.dist * 1000 * 0.03) % span + span) % span - 180 * dpr;
+            const cx = ((i * span / 4 + time * 0.004 - st.dist * 1000 * 0.03) % span + span) % span - 180 * dpr;
             const cy = H * (0.07 + (i % 3) * 0.07);
             const cs = (18 + hash(i) * 16) * dpr;
             ctx.fillStyle = "rgba(255,255,255,0.8)";
@@ -332,25 +190,62 @@
         }
     }
 
-    function drawHills() {
-        const layers = [
-            { off: 0.1, amp: 58 * dpr, base: 54 * dpr, col: "#8fa3b8" },
-            { off: 0.26, amp: 86 * dpr, base: 34 * dpr, col: "#6b8158" }
-        ];
-        for (const L of layers) {
-            ctx.fillStyle = L.col;
+    function drawBirds(time) {
+        ctx.strokeStyle = "rgba(40,50,60,0.7)";
+        for (let i = 0; i < 3; i++) {
+            const span = W + 240;
+            const x = ((i * span / 3 + time * 0.012) % span + span) % span - 120;
+            const y = H * (0.09 + i * 0.04) + Math.sin(time * 0.0012 + i * 2) * 8 * dpr;
+            const flap = Math.sin(time * 0.008 + i * 1.7) * 4 * dpr;
+            const s = (7 - i) * dpr;
+            ctx.lineWidth = Math.max(1, 1.6 * dpr);
             ctx.beginPath();
-            ctx.moveTo(0, horizon);
-            for (let x = 0; x <= W; x += 12 * dpr) {
-                const wx = x + st.dist * 1000 * L.off * dpr;
-                const y = horizon - L.base - L.amp * (0.6 * Math.sin(wx * 0.0032 + 3) + 0.4 * Math.sin(wx * 0.009 + 11));
-                ctx.lineTo(x, Math.min(y, horizon));
-            }
-            ctx.lineTo(W, horizon);
-            ctx.closePath();
-            ctx.fill();
+            ctx.moveTo(x - s, y + flap);
+            ctx.quadraticCurveTo(x - s * 0.3, y - s * 0.3, x, y);
+            ctx.quadraticCurveTo(x + s * 0.3, y - s * 0.3, x + s, y + flap);
+            ctx.stroke();
         }
-        /* земля */
+    }
+
+    function drawHills() {
+        ctx.fillStyle = "#8fa3b8";
+        ctx.beginPath();
+        ctx.moveTo(0, horizon);
+        for (let x = 0; x <= W; x += 12 * dpr) {
+            const wx = x + st.dist * 1000 * 0.1 * dpr;
+            const y = horizon - 54 * dpr - 58 * dpr * (0.6 * Math.sin(wx * 0.0032 + 3) + 0.4 * Math.sin(wx * 0.009 + 11));
+            ctx.lineTo(x, Math.min(y, horizon));
+        }
+        ctx.lineTo(W, horizon);
+        ctx.closePath();
+        ctx.fill();
+        ctx.fillStyle = "#6b8158";
+        ctx.beginPath();
+        ctx.moveTo(0, horizon);
+        for (let x = 0; x <= W; x += 10 * dpr) {
+            const wx = x + st.dist * 1000 * 0.26 * dpr;
+            const y = horizon - 34 * dpr - 86 * dpr * (0.55 * Math.sin(wx * 0.0046 + 7) + 0.45 * Math.sin(wx * 0.012 + 2));
+            ctx.lineTo(x, Math.min(y, horizon));
+        }
+        ctx.lineTo(W, horizon);
+        ctx.closePath();
+        ctx.fill();
+        const haze = ctx.createLinearGradient(0, horizon - 70 * dpr, 0, horizon + 4);
+        haze.addColorStop(0, "rgba(222,232,242,0)");
+        haze.addColorStop(1, "rgba(222,232,242,0.4)");
+        ctx.fillStyle = haze;
+        ctx.fillRect(0, horizon - 70 * dpr, W, 74 * dpr);
+        ctx.fillStyle = "#42563a";
+        ctx.beginPath();
+        ctx.moveTo(0, horizon);
+        for (let x = 0; x <= W; x += 8 * dpr) {
+            const wx = x + st.dist * 1000 * 0.42 * dpr;
+            const y = horizon - (8 + 9 * Math.sin(wx * 0.02 + 5) + 5 * Math.sin(wx * 0.053 + 1)) * dpr;
+            ctx.lineTo(x, y);
+        }
+        ctx.lineTo(W, horizon);
+        ctx.closePath();
+        ctx.fill();
         const g = ctx.createLinearGradient(0, horizon, 0, H);
         g.addColorStop(0, "#93a077");
         g.addColorStop(0.4, "#7a8a63");
@@ -359,8 +254,28 @@
         ctx.fillRect(0, horizon, W, H - horizon);
     }
 
+    function drawFields() {
+        const zc = st.dist * 1000;
+        const cols = ["#8a9a5f", "#9caf68", "#a8b06a", "#7e9159"];
+        const i0 = Math.floor((zc - 40) / 40);
+        for (let i = i0; i < i0 + 8; i++) {
+            const z1 = i * 40, z2 = z1 + 40 * (0.6 + hash(i) * 0.4);
+            const dz1 = z1 - zc, dz2 = z2 - zc;
+            if (dz2 < 5 || dz1 > 240) continue;
+            ctx.fillStyle = cols[Math.floor(hash(i * 5) * 4)];
+            for (const side of [-1, 1]) {
+                const xin = side * 5.2, xout = side * (26 + hash(i * 3) * 8);
+                const p1 = proj(Math.max(4, dz1), xin + curveOff(z1), 0.02);
+                const p2 = proj(Math.max(4, dz2), xin + curveOff(z2), 0.02);
+                const p3 = proj(Math.max(4, dz2), xout + curveOff(z2), 0.02);
+                const p4 = proj(Math.max(4, dz1), xout + curveOff(z1), 0.02);
+                if (p4[1] < horizon - 2) continue;
+                poly([p1, p2, p3, p4]);
+            }
+        }
+    }
+
     function drawTrees() {
-        /* ели по обеим сторонам, параллакс средний */
         const zc = st.dist * 1000;
         const step = 16;
         const i0 = Math.floor((zc - 8) / step);
@@ -393,7 +308,6 @@
 
     function drawTrack() {
         const zc = st.dist * 1000;
-        /* балласт */
         const b0 = proj(Math.min(28, 0.6), -5.2, 0), b1 = proj(Math.min(28, 0.6), 5.2, 0), b2 = proj(28, 5.2, 0), b3 = proj(28, -5.2, 0);
         ctx.fillStyle = "#6b655c";
         ctx.beginPath();
@@ -403,17 +317,15 @@
         ctx.lineTo(b3[0], b3[1]);
         ctx.closePath();
         ctx.fill();
-        /* щебень */
         ctx.fillStyle = "#7d776c";
         for (let k = 0; k < 42; k++) {
-            const zz = (Math.floor(zc) + k * 0.7);
+            const zz = Math.floor(zc) + k * 0.7;
             const dz = zz - zc;
             if (dz < 0.6 || dz > 24) continue;
             const x = (hash(zz) * 9 - 4.5) + curveOff(zz);
             const p = proj(dz, x, 0);
             ctx.fillRect(p[0], p[1] - 1.2 * dpr, Math.max(1.4, 2.4 * dpr), Math.max(1.2, 2 * dpr));
         }
-        /* шпалы + стыки */
         const tie0 = Math.floor(zc / 4) * 4;
         for (let zi = 0; zi < 14; zi++) {
             const z = tie0 + zi * 4;
@@ -432,7 +344,6 @@
             ctx.lineTo(b[0], b[1]);
             ctx.stroke();
         }
-        /* стыки рельсов каждые 25 м — тёмные насечки (со звуком совпадают) */
         const j0 = Math.floor(zc / 25) * 25;
         for (let ji = 0; ji < 6; ji++) {
             const z = j0 + ji * 25, dz = z - zc;
@@ -448,7 +359,6 @@
                 ctx.stroke();
             }
         }
-        /* рельсы с бликом, полилиния с кривой */
         for (const rx of [-1.44, 1.44]) {
             ctx.lineWidth = Math.max(2, 3.2 * dpr);
             for (let z = 2; z <= 150; z += 4) {
@@ -460,6 +370,26 @@
                 ctx.beginPath();
                 ctx.moveTo(p1[0], p1[1]);
                 ctx.lineTo(p2[0], p2[1]);
+                ctx.stroke();
+            }
+        }
+    }
+
+    function drawGrass() {
+        const zc = st.dist * 1000;
+        const i0 = Math.floor(zc / 2);
+        for (let i = i0; i < i0 + 26; i++) {
+            const z = i * 2 + hash(i) * 1.5;
+            const dz = z - zc;
+            if (dz < 0.6 || dz > 30) continue;
+            for (const side of [-1, 1]) {
+                const x = side * (5.4 + hash(i * 3 + side) * 2) + curveOff(z);
+                const b = proj(dz, x, 0), t = proj(dz, x, 0.28 + hash(i * 7) * 0.2);
+                ctx.strokeStyle = "#5e7046";
+                ctx.lineWidth = Math.max(0.8, 1.1 * dpr);
+                ctx.beginPath();
+                ctx.moveTo(b[0], b[1]);
+                ctx.lineTo(t[0], t[1]);
                 ctx.stroke();
             }
         }
@@ -487,7 +417,6 @@
             ctx.lineTo(top[0], top[1]);
             ctx.lineTo(arm[0], arm[1]);
             ctx.stroke();
-            /* провода к следующему столбу с провисанием */
             const zn = z + 50;
             if (zn - zc <= 210) {
                 for (const wire of [{ y: 5.9, col: "#3c4149", lw: 1.6 }, { y: 6.6, col: "#2f343c", lw: 1.2 }]) {
@@ -532,29 +461,100 @@
         }
     }
 
+    function drawBridges() {
+        const zc = st.dist * 1000;
+        const i0 = Math.floor((zc - 100) / 2000);
+        for (let i = i0; i < i0 + 2; i++) {
+            const z = i * 2000 + 1000;
+            const dz = z - zc;
+            if (dz < 1 || dz > 160) continue;
+            const c = curveOff(z);
+            for (const sx of [-6.5, 6.5]) {
+                const b = proj(dz, sx + c, 0), t = proj(dz, sx + c, 5.6);
+                ctx.strokeStyle = "#6d7076";
+                ctx.lineWidth = Math.max(2, 4 * dpr);
+                ctx.beginPath(); ctx.moveTo(b[0], b[1]); ctx.lineTo(t[0], t[1]); ctx.stroke();
+            }
+            const l = proj(dz, -7 + c, 5.2), r = proj(dz, 7 + c, 5.2);
+            const l2 = proj(dz, -7 + c, 6.4);
+            ctx.fillStyle = "#7d8087";
+            ctx.fillRect(l[0], Math.min(l[1], r[1]) - 2 * dpr, r[0] - l[0], Math.max(3, l2[1] - l[1]));
+            const r2 = proj(dz, 7 + c, 6.4);
+            ctx.strokeStyle = "#5f636a";
+            ctx.lineWidth = Math.max(1, 1.6 * dpr);
+            ctx.beginPath(); ctx.moveTo(l2[0], l2[1]); ctx.lineTo(r2[0], r2[1]); ctx.stroke();
+        }
+    }
+
     function drawStations() {
         const zc = st.dist * 1000;
         for (const s of STATIONS) {
-            const dz = s.km * 1000 - zc;
-            if (dz > -70 && dz < 160) {
-                const c = curveOff(s.km * 1000);
-                const p = proj(dz, 6 + c, 2.2), pt = proj(dz, 6 + c, 4.6);
-                ctx.strokeStyle = "#4d525c";
-                ctx.lineWidth = Math.max(1.4, 3 * dpr);
-                ctx.beginPath(); ctx.moveTo(p[0], p[1]); ctx.lineTo(pt[0], pt[1]); ctx.stroke();
-                const fs = Math.max(9, Math.min(30, 900 / Math.max(6, dz)) * dpr);
-                const bw = fs * s.name.length * 0.56 + fs;
-                ctx.fillStyle = "#1e5aa8";
-                ctx.fillRect(pt[0], pt[1] - fs * 1.8, bw, fs * 1.6);
-                ctx.strokeStyle = "#e8eaf0";
-                ctx.lineWidth = Math.max(0.8, 1.4 * dpr);
-                ctx.strokeRect(pt[0], pt[1] - fs * 1.8, bw, fs * 1.6);
-                ctx.fillStyle = "#ffffff";
-                ctx.font = (fs * 1) + "px sans-serif";
-                ctx.textBaseline = "middle";
-                ctx.fillText(s.name, pt[0] + fs * 0.5, pt[1] - fs);
-                ctx.textBaseline = "alphabetic";
+            const dz0 = s.km * 1000 - zc;
+            if (dz0 <= -70 || dz0 > 260) continue;
+            const c = curveOff(s.km * 1000);
+            const zA = Math.max(dz0 - 60, 0.6), zB = dz0 + 60;
+            const zw1 = Math.max(s.km * 1000 - 60, 0.6), zw2 = s.km * 1000 + 60;
+            const pf = [proj(zA, 4.6 + c, 0.9), proj(zB, 4.6 + curveOff(zw2), 0.9), proj(zB, 9.5 + curveOff(zw2), 0.9), proj(zA, 9.5 + c, 0.9)];
+            ctx.fillStyle = "#b9bcc2";
+            poly(pf);
+            const col0 = Math.floor(zw1 / 8) * 8;
+            for (let z = col0; z <= zw2; z += 8) {
+                const dzz = z - zc;
+                if (dzz < 1) continue;
+                const cc = curveOff(z);
+                const b = proj(dzz, 7.4 + cc, 0.9), t = proj(dzz, 7.4 + cc, 3.4);
+                ctx.strokeStyle = "#8d9098";
+                ctx.lineWidth = Math.max(1.2, 2 * dpr);
+                ctx.beginPath(); ctx.moveTo(b[0], b[1]); ctx.lineTo(t[0], t[1]); ctx.stroke();
+                if (Math.round(z / 8) % 3 === 0) {
+                    const fg = proj(dzz, 7.4 + cc, 3.7);
+                    ctx.beginPath();
+                    ctx.arc(fg[0], fg[1], Math.max(1.4, 2.2 * dpr), 0, Math.PI * 2);
+                    ctx.fillStyle = "#ffe9a0";
+                    ctx.shadowColor = "#ffe9a0"; ctx.shadowBlur = 6 * dpr;
+                    ctx.fill();
+                    ctx.shadowBlur = 0;
+                }
             }
+            const h1 = proj(zA, 5.8 + c, 3.4), h2 = proj(zB, 5.8 + curveOff(zw2), 3.4), h3 = proj(zB, 8.6 + curveOff(zw2), 3.4), h4 = proj(zA, 8.6 + c, 3.4);
+            ctx.fillStyle = "#77808f";
+            poly([h1, h2, h3, h4]);
+            /* табличка названия за платформой */
+            const px = 11 + c;
+            const pb = proj(dz0, px, 0), pt = proj(dz0, px, 4.4);
+            ctx.strokeStyle = "#4d525c";
+            ctx.lineWidth = Math.max(1.4, 3 * dpr);
+            ctx.beginPath(); ctx.moveTo(pb[0], pb[1]); ctx.lineTo(pt[0], pt[1]); ctx.stroke();
+            const fs = Math.max(9, Math.min(26, 800 / Math.max(6, dz0)) * dpr);
+            const bw = fs * s.name.length * 0.56 + fs;
+            ctx.fillStyle = "#1e5aa8";
+            ctx.fillRect(pt[0], pt[1] - fs * 1.8, bw, fs * 1.6);
+            ctx.strokeStyle = "#e8eaf0";
+            ctx.lineWidth = Math.max(0.8, 1.4 * dpr);
+            ctx.strokeRect(pt[0], pt[1] - fs * 1.8, bw, fs * 1.6);
+            ctx.fillStyle = "#ffffff";
+            ctx.font = fs + "px sans-serif";
+            ctx.textBaseline = "middle";
+            ctx.fillText(s.name, pt[0] + fs * 0.5, pt[1] - fs);
+            ctx.textBaseline = "alphabetic";
+        }
+    }
+
+    function drawKmPosts() {
+        const zc = st.dist * 1000;
+        const i0 = Math.floor(zc / 1000);
+        for (let i = i0; i < i0 + 3; i++) {
+            const z = i * 1000, dz = z - zc;
+            if (dz < 1 || dz > 120) continue;
+            const c = curveOff(z);
+            const b = proj(dz, 4.9 + c, 0), t = proj(dz, 4.9 + c, 1.6);
+            ctx.strokeStyle = "#e8eaf0";
+            ctx.lineWidth = Math.max(1.6, 3 * dpr);
+            ctx.beginPath(); ctx.moveTo(b[0], b[1]); ctx.lineTo(t[0], t[1]); ctx.stroke();
+            const fs = Math.max(8, Math.min(22, 600 / Math.max(6, dz)) * dpr);
+            ctx.fillStyle = "#1f2430";
+            ctx.font = fs + "px sans-serif";
+            ctx.fillText(String(i), t[0] - fs * 0.4, t[1] - fs * 0.3);
         }
     }
 
@@ -574,7 +574,6 @@
     }
 
     function drawCabin() {
-        /* рама лобового окна: козырёк, стойки, низ */
         const side = Math.round(W * 0.09), topH = Math.round(H * 0.13), botH = Math.round(H * 0.05);
         const frame = ctx.createLinearGradient(0, 0, 0, H);
         frame.addColorStop(0, "#23262c");
@@ -584,11 +583,9 @@
         ctx.fillRect(W - side, 0, side, H);
         ctx.fillRect(0, 0, W, topH);
         ctx.fillRect(0, H - botH, W, botH);
-        /* внутренняя окантовка окна */
         ctx.strokeStyle = "rgba(255,255,255,0.08)";
         ctx.lineWidth = 2 * dpr;
         ctx.strokeRect(side + 1, topH + 1, W - 2 * side - 2, H - topH - botH - 2);
-        /* блик на стекле */
         ctx.save();
         ctx.beginPath();
         ctx.moveTo(side, topH);
@@ -603,7 +600,6 @@
         ctx.fillStyle = sheen;
         ctx.fillRect(0, 0, W, H);
         ctx.restore();
-        /* виньетка */
         const vg = ctx.createRadialGradient(W / 2, H * 0.45, H * 0.3, W / 2, H * 0.45, W * 0.75);
         vg.addColorStop(0, "rgba(0,0,0,0)");
         vg.addColorStop(1, "rgba(0,0,0,0.28)");
@@ -615,34 +611,36 @@
         resize();
         ctx.clearRect(0, 0, W, H);
         drawSky(time);
+        drawBirds(time);
         drawHills();
+        drawFields();
         drawTrees();
         drawTrack();
+        drawGrass();
         drawCatenary();
         drawSignals();
+        drawBridges();
         drawStations();
+        drawKmPosts();
         drawLight();
         drawCabin();
     }
 
     /* ---------- HUD ---------- */
-    let needleV = 0, needleA = 0;
-    function setNeedleSmooth(el, cur, target, max) {
-        const deg = -120 + cur / max * 240;
-        el.setAttribute("transform", "rotate(" + deg.toFixed(1) + " 60 60)");
+    let needleV = 0, needleA = 0, hudT = 0;
+    function setNeedle(el, val, max) {
+        el.setAttribute("transform", "rotate(" + (-120 + val / max * 240).toFixed(1) + " 60 60)");
     }
 
-    let hudT = 0;
     function updateHud(dt) {
         hudT += dt;
         if (hudT < 0.1) return;
-        const step = 0.1;
         hudT = 0;
         const I = (st.gv && (st.pantR || st.pantF) && st.pos > 0) ? Math.round(120 + tractionRel(st.pos) * 820) : 0;
         needleV += (Math.abs(st.v) - needleV) * 0.22;
         needleA += (I - needleA) * 0.18;
-        setNeedleSmooth(needleSpeed, needleV, null, 120);
-        setNeedleSmooth(needleAmp, needleA, null, 1000);
+        setNeedle(needleSpeed, needleV, 120);
+        setNeedle(needleAmp, needleA, 1000);
         numSpeed.textContent = String(Math.round(Math.abs(st.v)));
         numAmp.textContent = String(Math.round(needleA));
         lampPant.className = "lamp " + (st.pantR || st.pantF ? "on-amber" : "");
@@ -653,20 +651,17 @@
         const fin = STATIONS[STATIONS.length - 1];
         statusText.textContent = "Пройдено: " + st.dist.toFixed(2) + " км · До «Луговой»: " + (fin.km - st.dist).toFixed(2) + " км" + (st.score !== null ? " · Очки: " + st.score : "");
         msgText.textContent = st.msg;
-        /* звук: гул и ход */
-        if (AC) {
+        if (SA.ready()) {
             const rel = tractionRel(st.pos);
-            if (hum) {
-                humSet(I > 0 ? 0.016 + rel * 0.028 : 0.011, 42 + Math.abs(st.v) * 1.35);
-            }
-            if (roll) rollSet(Math.min(0.05, Math.sqrt(Math.abs(st.v)) * 0.005), 260 + Math.abs(st.v) * 2.2);
+            SA.humSet(I > 0 ? 0.016 + rel * 0.028 : 0.011, 42 + Math.abs(st.v) * 1.35);
+            SA.rollSet(Math.min(0.05, Math.sqrt(Math.abs(st.v)) * 0.005), 260 + Math.abs(st.v) * 2.2);
         }
     }
 
     /* ---------- управление ---------- */
     function setPos(p) {
         const np = Math.max(0, Math.min(NPOS - 1, p));
-        if (np !== st.pos) keyClick();
+        if (np !== st.pos) SA.click();
         st.pos = np;
         wheelFace.style.transform = "rotate(" + (-135 + st.pos * (270 / (NPOS - 1))).toFixed(1) + "deg)";
         posLabel.textContent = "Позиция: " + POS_LABELS[st.pos];
@@ -702,7 +697,7 @@
             if (Math.abs(st.v) > 0.5) { say("Реверсор переключают только на стоянке!"); return; }
             st.rev = b.getAttribute("data-rev");
             updateRevButtons();
-            keyClick();
+            SA.click();
             if (st.rev === "n") say("Реверсор в нейтрали — тяги нет.");
             else say("Реверсор: " + (st.rev === "f" ? "вперёд" : "назад") + ".");
         });
@@ -719,7 +714,7 @@
         } else {
             st[key] = true;
             btn.classList.add("on");
-            airPuff();
+            SA.puff();
             say("Пантограф поднят. Теперь включи главный выключатель.");
         }
     }
@@ -730,16 +725,16 @@
         if (st.gv) {
             st.gv = false;
             btnGv.classList.remove("on");
-            humOff();
-            airPuff();
+            SA.humOff();
+            SA.puff();
             say("Главный выключатель отключён.");
         } else {
             if (!(st.pantR || st.pantF)) { say("Нельзя: сначала подними пантограф!"); return; }
             st.gv = true;
             btnGv.classList.add("on");
-            airPuff();
-            humOn();
-            rollOn();
+            SA.puff();
+            SA.humOn();
+            SA.rollOn();
             say("Сеть 25 кВ под напряжением. Поставь реверсор «Вперёд» и отпусти тормоз.");
         }
     });
@@ -747,14 +742,14 @@
     btnLight.addEventListener("click", function () {
         st.light = !st.light;
         btnLight.classList.toggle("on-amber", st.light);
-        keyClick();
+        SA.click();
         say(st.light ? "Прожектор включён." : "Прожектор выключен.");
     });
 
     /* тифон: держи кнопку или Space */
-    btnHorn.addEventListener("pointerdown", function (e) { e.preventDefault(); hornStart(); });
+    btnHorn.addEventListener("pointerdown", function (e) { e.preventDefault(); SA.hornStart(); btnHorn.classList.add("on"); });
     ["pointerup", "pointerleave", "pointercancel"].forEach(function (ev) {
-        btnHorn.addEventListener(ev, hornStop);
+        btnHorn.addEventListener(ev, function () { SA.hornStop(); btnHorn.classList.remove("on"); });
     });
 
     btnReset.addEventListener("click", function () {
@@ -764,7 +759,7 @@
         brakeRange.value = "0";
         btnPantR.classList.remove("on"); btnPantF.classList.remove("on");
         btnGv.classList.remove("on"); btnLight.classList.remove("on-amber");
-        hornStop(); humOff(); rollOff();
+        SA.hornStop(); SA.humOff(); SA.rollOff();
         setPos(0); updateRevButtons();
         say("Поездка сброшена. Подняй пантограф и включи главный выключатель.");
     });
@@ -773,7 +768,7 @@
     brakeRange.addEventListener("input", function () {
         const v = parseInt(brakeRange.value, 10);
         if (Math.abs(v - lastBrake) >= 5) {
-            brakeHiss(v < lastBrake);
+            SA.hiss(v < lastBrake);
             lastBrake = v;
         }
         st.brake = v;
@@ -784,14 +779,13 @@
         if (e.target && /INPUT|TEXTAREA/.test(e.target.tagName)) return;
         if (e.key === "ArrowUp") { e.preventDefault(); setPos(st.pos + 1); }
         else if (e.key === "ArrowDown") { e.preventDefault(); setPos(st.pos - 1); }
-        else if (e.key === " " && !e.repeat) { e.preventDefault(); hornStart(); }
+        else if (e.key === " " && !e.repeat) { e.preventDefault(); SA.hornStart(); btnHorn.classList.add("on"); }
     });
     document.addEventListener("keyup", function (e) {
-        if (e.key === " ") hornStop();
+        if (e.key === " ") { SA.hornStop(); btnHorn.classList.remove("on"); }
     });
 
     /* ---------- главный цикл ---------- */
-    st.lastJoint = -1;
     taskText.textContent = "Задание: доведи поезд до станции «Луговая» (15 км) и остановись в створе ±250 м.";
     updateRevButtons();
     setPos(0);
