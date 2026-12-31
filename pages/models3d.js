@@ -2,13 +2,13 @@
 
 /* =====================================================
    3D-витрина на Three.js
-   Кнопки категорий загружают настоящую GLB-модель из интернета
-   (источник: vinish.dev, лицензия CC BY 4.0 — указание авторства
-   обязательно и выводится в статусе). При старте тоже грузим
-   настоящую модель; если не подгрузилась (нет сети или внешний
-   запрос заблокирован) — витрина честно сообщает и показывает
-   схематичную сцену. Свои файлы .glb/.gltf тоже можно загрузить
-   кнопкой на странице.
+   Кнопки категорий загружают настоящую GLB-модель из интернета:
+   бесплатные low-poly модели Kenney/Quaternius (лицензия CC0 —
+   свободное использование без ограничений), взяты через репозиторий
+   mintdotgg/free-low-poly-models. При старте тоже грузим настоящую
+   модель; если не подгрузилась (нет сети или внешний запрос
+   заблокирован) — витрина честно сообщает и показывает схематичную
+   сцену. Свои файлы .glb/.gltf тоже можно загрузить кнопкой.
    ===================================================== */
 
 import * as THREE from "three";
@@ -147,8 +147,8 @@ if (wrap && canvas) {
     function fitLoaded(object3d) {
         clearModel();
         modelGroup.add(object3d);
-        /* GLB-модели vinish.dev стоят вдоль оси Z; у витрины «вперёд» — ось X,
-           поэтому поворачиваем на 90°, чтобы модель встала вдоль рельсов. */
+        /* Модели библиотеки стоят вдоль оси Z; у витрины «вперёд» — ось X,
+           поэтому поворачиваем на 90°, чтобы поезд встал вдоль рельсов. */
         modelGroup.rotation.set(0, Math.PI / 2, 0);
         const b = new THREE.Box3().setFromObject(modelGroup);
         const size = b.getSize(new THREE.Vector3());
@@ -166,19 +166,20 @@ if (wrap && canvas) {
 
     const loader = new GLTFLoader();
 
-    /* ---------- Настоящие GLB-модели из интернета ---------- */
+    /* ---------- Настоящие GLB-модели из открытой библиотеки ---------- */
+    const REMOTE_BASE = "https://raw.githubusercontent.com/mintdotgg/free-low-poly-models/main/glb/";
     const REMOTE = {
         btnElectric: {
-            url: "https://vinish-models.pages.dev/trains/electric-locomotive.glb",
-            credit: "Модель «Electric Locomotive» by vinish.dev (https://vinish.dev/free-3d-models/), CC BY 4.0. Это общий облик класса — не конкретная серия РЖД. Пантографы, колёса и двери — отдельные узлы модели."
+            url: REMOTE_BASE + "electric-locomotive.glb",
+            credit: "Модель «Electric Locomotive» — Kenney/Quaternius, лицензия CC0 (свободное использование, авторство не обязательно, но приятно). Это общий облик класса — не конкретная серия РЖД. Колёса и пантограф — отдельные узлы модели."
         },
         btnDiesel: {
-            url: "https://vinish-models.pages.dev/trains/diesel-locomotive.glb",
-            credit: "Модель «Diesel Locomotive» by vinish.dev (https://vinish.dev/free-3d-models/), CC BY 4.0. Это общий облик класса — не конкретная серия РЖД. Вентиляторы на крыше крутятся, колёса — отдельные узлы."
+            url: REMOTE_BASE + "diesel-locomotive.glb",
+            credit: "Модель «Diesel Locomotive» — Kenney/Quaternius, лицензия CC0. Это общий облик класса — не конкретная серия РЖД. Маневровый вариант из той же библиотеки — diesel-freight-locomotive."
         },
         btnEmu: {
-            url: "https://vinish-models.pages.dev/trains/commuter-train.glb",
-            credit: "Модель «Commuter Train» by vinish.dev (https://vinish.dev/free-3d-models/), CC BY 4.0. Это общий облик класса — не конкретная серия РЖД. Пантограф и двойные двери — отдельные узлы модели."
+            url: REMOTE_BASE + "high-speed-train.glb",
+            credit: "Модель «High-Speed Train» — Kenney/Quaternius, лицензия CC0. Это общий облик класса — не конкретная серия РЖД (из скоростных машин по духу ближе всего к «Сапсану»)."
         }
     };
     const remoteCache = new Map();
@@ -201,7 +202,7 @@ if (wrap && canvas) {
         }
         if (loadingRemote) return;
         loadingRemote = true;
-        if (statusEl) statusEl.textContent = "Загружаю настоящую GLB-модель из интернета… (первые модели весят 3–5 МБ, подожди несколько секунд)";
+        if (statusEl) statusEl.textContent = "Загружаю настоящую GLB-модель из интернета… (модели лёгкие — около 150 КБ, загрузка займёт секунду)";
         loader.load(info.url,
             gltf => {
                 remoteCache.set(info.url, gltf.scene);
@@ -214,7 +215,7 @@ if (wrap && canvas) {
                 loadingRemote = false;
                 const msg = build();
                 resetCamera();
-                if (statusEl) statusEl.textContent = "Модель из интернета сейчас не подгрузилась (сеть, блокировка внешних файлов или трафика) — показана схематичная сцена. " + msg;
+                if (statusEl) statusEl.textContent = "Модель из интернета сейчас не подгрузилась (нет сети или доступ к внешним файлам ограничен) — показана схематичная сцена. " + msg;
             });
     }
 
