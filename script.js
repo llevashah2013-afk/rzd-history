@@ -16,20 +16,34 @@ window.SECTIONS = [
     { href: "pages/map.html", title: "Карта дорог России", text: "Транссиб, БАМ, Кругобайкальская и другие магистрали.", icon: "<svg viewBox='0 0 24 24'><path d='M9 4l6 2 6-2v14l-6 2-6-2-6 2V6z'/><path d='M9 4v14M15 6v14'/></svg>" }
 ];
 
-window.LOCO_FILES = ["data/locomotives/electric.json", "data/locomotives/diesel.json", "data/locomotives/emu.json"];
+window.LOCO_FILES = [
+    ["data/locomotives/electric.json", "electric"],
+    ["data/locomotives/diesel.json", "diesel"],
+    ["data/locomotives/emu.json", "emu"]
+];
+
 window.CATEGORY_TITLES = { electric: "Электровоз", diesel: "Тепловоз", emu: "Электропоезд" };
 
 window.UPDATES = [
-    { date: "31.12.2026", text: "Создан проект: главная страница, дизайн, база данных 19 локомотивов." }
+    { date: "31.12.2026", text: "Создан проект: главная страница, дизайн, база данных 19 локомотивов." },
+    { date: "31.12.2026", text: "Добавлены страницы «История» (8 эпох с таймлайном) и «Каталог локомотивов» (19 серий, фильтры, карточки с ТТХ)." }
 ];
 
-async function fetchLocos() {
-    const batches = await Promise.all(window.LOCO_FILES.map(f => fetch(f).then(r => {
-        if (!r.ok) throw new Error(f + " — HTTP " + r.status);
-        return r.json();
-    })));
-    return batches.flatMap(b => b.items);
-}
+/* Загрузка всех локомотивов из трёх JSON-файлов.
+   Категория определяется по файлу-источнику, если её нет в записи. */
+window.fetchLocos = function () {
+    return Promise.all(window.LOCO_FILES.map(function (pair) {
+        return fetch(pair[0]).then(function (r) {
+            if (!r.ok) throw new Error(pair[0] + " — HTTP " + r.status);
+            return r.json();
+        }).then(function (data) {
+            return data.items.map(function (item) {
+                item.category = item.category || pair[1];
+                return item;
+            });
+        });
+    })).then(function (batches) { return batches.flat(); });
+};
 
 function renderSections() {
     const grid = document.getElementById("sectionsGrid");
@@ -108,6 +122,6 @@ function initScrollTop() {
     initTheme(); initBurger(); renderSections(); renderUpdates();
     renderPopularLocos(); initReveal(); initScrollTop();
     const s = document.createElement("script");
-    s.src = "search.js";
+    s.src = "../search.js";
     document.body.appendChild(s);
 })();
