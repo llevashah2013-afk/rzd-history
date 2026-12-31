@@ -34,7 +34,8 @@ window.UPDATES = [
     { date: "31.12.2026", text: "Создан проект: главная страница, дизайн, база данных 19 локомотивов." },
     { date: "31.12.2026", text: "Добавлены страницы «История» (8 эпох с таймлайном) и «Каталог локомотивов» (19 серий, фильтры, ТТХ)." },
     { date: "31.12.2026", text: "Добавлены реальные фотографии всех 19 серий (Wikimedia Commons, свободные лицензии, авторы указаны в подписях)." },
-    { date: "31.12.2026", text: "Открыта 3D-витрина на Three.js (вращение, зум, загрузка своих GLB/GLTF) и усилен эффект «жидкого стекла»." }
+    { date: "31.12.2026", text: "Открыта 3D-витрина на Three.js (вращение, зум, загрузка своих GLB/GLTF) и усилен эффект «жидкого стекла»." },
+    { date: "31.12.2026", text: "Liquid Glass 3.0: блик следует за курсором, а в настройках (шестерёнка в шапке) стекло можно включать/выключать и усиливать ползунком." }
 ];
 
 /* Фото локомотивов: реальные снимки с Викисклада (свободные лицензии),
@@ -93,7 +94,8 @@ async function renderPopularLocos() {
         grid.innerHTML = ids.map(id => all.find(l => l.id === id)).filter(Boolean).map(loc =>
             `<a class="loco-card glass" href="pages/locomotives.html#loco-${loc.id}">${loc.photo
                 ? `<figure class="loco-photo"><img src="${loc.photo.url}" alt="${loc.name}" loading="lazy"></figure>`
-                : `<figure class="loco-photo loco-photo-empty"><span>Фото серии пока не найдено</span></figure>`}<span class="loco-chip chip-${loc.category}">${CATEGORY_TITLES[loc.category]}</span><h3>${loc.name}</h3><p class="loco-years">${loc.years} · ${loc.factory}</p><p>${loc.oneLine}</p></a>`
+                : `<figure class="loco-photo loco-photo-empty"><span>Фото серии пока не найдено</span></figure>`}
+<span class="loco-chip chip-${loc.category}">${CATEGORY_TITLES[loc.category]}</span><h3>${loc.name}</h3><p class="loco-years">${loc.years} · ${loc.factory}</p><p>${loc.oneLine}</p></a>`
         ).join("");
     } catch (err) {
         grid.innerHTML = `<p class="section-lead">Не удалось загрузить каталог (${err.message}). Если открыл файл напрямую, запусти сайт через GitHub Pages или локальный сервер — смотри README.</p>`;
@@ -144,10 +146,127 @@ function initScrollTop() {
     btn.addEventListener("click", () => window.scrollTo({ top: 0, behavior: "smooth" }));
 }
 
+/* =====================================================
+   Liquid Glass 3.0 — настройки эффекта и блик за курсором
+   ===================================================== */
+const GLASS_ON_KEY = "rzd-glass-on";
+const GLASS_INT_KEY = "rzd-glass-int";
+
+function initGlassSettings() {
+    const root = document.documentElement;
+    const savedOn = localStorage.getItem(GLASS_ON_KEY);
+    let glassOn = savedOn === null ? true : savedOn === "1";
+    let glassInt = parseFloat(localStorage.getItem(GLASS_INT_KEY) || "1");
+    if (!(glassInt >= 0.5 && glassInt <= 2)) glassInt = 1;
+
+    const apply = function () {
+        if (glassOn) {
+            root.setAttribute("data-glass", "on");
+            root.style.setProperty("--glass-int", glassInt.toFixed(2));
+        } else {
+            root.setAttribute("data-glass", "off");
+        }
+        const cb = document.getElementById("glassOnToggle");
+        const rng = document.getElementById("glassIntRange");
+        const out = document.getElementById("glassIntValue");
+        if (cb) cb.checked = glassOn;
+        if (rng) { rng.value = String(Math.round(glassInt * 100)); rng.disabled = !glassOn; }
+        if (out) out.textContent = Math.round(glassInt * 100) + "%";
+    };
+
+    /* Шестерёнка в шапке — добавляем кнопкой, чтобы не править все страницы */
+    const actions = document.querySelector(".header-actions");
+    if (!actions) return;
+    const btn = document.createElement("button");
+    btn.className = "icon-btn";
+    btn.id = "glassSettingsBtn";
+    btn.type = "button";
+    btn.setAttribute("aria-label", "Настройки эффекта стекла");
+    btn.setAttribute("aria-expanded", "false");
+    btn.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3.2"/><path d="M12 2.8v2.4M12 18.8v2.4M2.8 12h2.4M18.8 12h2.4M5.2 5.2l1.7 1.7M17.1 17.1l1.7 1.7M18.8 5.2l-1.7 1.7M6.9 17.1l-1.7 1.7"/></svg>';
+    actions.appendChild(btn);
+
+    /* Панель настроек */
+    const panel = document.createElement("div");
+    panel.className = "glass-settings";
+    panel.id = "glassSettings";
+    panel.hidden = true;
+    panel.innerHTML = `
+        <div class="glass-panel glass" role="dialog" aria-label="Настройки эффекта стекла">
+            <div class="glass-panel-head">
+                <p class="glass-panel-title">Настройки стекла</p>
+                <button type="button" class="btn-ghost" id="glassClose">Готово</button>
+            </div>
+            <label class="glass-row">
+                <span>Жидкое стекло</span>
+                <span class="glass-switch">
+                    <input type="checkbox" id="glassOnToggle">
+                    <i></i>
+                </span>
+            </label>
+            <div class="glass-row glass-row-col">
+                <label class="glass-row-title" for="glassIntRange">Усиление эффекта: <span class="glass-int-badge" id="glassIntValue">100%</span></label>
+                <input type="range" id="glassIntRange" min="50" max="200" step="5" value="100">
+                <p class="glass-hint">50% — слабое стекло, 100% — как в iOS, 200% — самый заметный эффект. На слабых устройствах выбирай значения ниже 100%.</p>
+            </div>
+            <p class="glass-hint">Настройки сохраняются в браузере и работают на всех страницах сайта.</p>
+        </div>`;
+    document.body.appendChild(panel);
+
+    const setOpen = function (open) {
+        panel.hidden = !open;
+        btn.setAttribute("aria-expanded", String(open));
+    };
+
+    btn.addEventListener("click", () => setOpen(panel.hidden));
+    document.getElementById("glassClose").addEventListener("click", () => setOpen(false));
+    panel.addEventListener("click", (e) => { if (e.target === panel) setOpen(false); });
+    document.addEventListener("keydown", (e) => { if (e.key === "Escape" && !panel.hidden) setOpen(false); });
+
+    document.getElementById("glassOnToggle").addEventListener("change", (e) => {
+        glassOn = e.target.checked;
+        localStorage.setItem(GLASS_ON_KEY, glassOn ? "1" : "0");
+        apply();
+    });
+    document.getElementById("glassIntRange").addEventListener("input", (e) => {
+        glassInt = parseInt(e.target.value, 10) / 100;
+        localStorage.setItem(GLASS_INT_KEY, e.target.value);
+        apply();
+    });
+
+    apply();
+}
+
+/* Блик под курсором: на элементе .glass задаём координаты для ::before */
+function initGlassCursor() {
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    let raf = 0;
+    let lastEl = null;
+    document.addEventListener("pointermove", (e) => {
+        if (raf) return;
+        raf = requestAnimationFrame(() => {
+            raf = 0;
+            const t = e.target;
+            const el = t && t.closest ? t.closest(".glass") : null;
+            if (lastEl && lastEl !== el) {
+                lastEl.style.removeProperty("--mx");
+                lastEl.style.removeProperty("--my");
+                lastEl = null;
+            }
+            if (el) {
+                const r = el.getBoundingClientRect();
+                el.style.setProperty("--mx", (e.clientX - r.left) + "px");
+                el.style.setProperty("--my", (e.clientY - r.top) + "px");
+                lastEl = el;
+            }
+        });
+    }, { passive: true });
+}
+
 (function boot() {
     const y = document.getElementById("yearNow");
     if (y) y.textContent = new Date().getFullYear();
-    initTheme(); initBurger(); initReveal(); initScrollTop();
+    initTheme(); initBurger(); initReveal(); initScrollTop(); initGlassSettings(); initGlassCursor();
     if (document.getElementById("sectionsGrid")) renderSections();
     if (document.getElementById("updatesList")) renderUpdates();
     if (document.getElementById("popularLocos")) renderPopularLocos();
@@ -155,4 +274,3 @@ function initScrollTop() {
     s.src = BASE + "search.js";
     document.body.appendChild(s);
 })();
-
