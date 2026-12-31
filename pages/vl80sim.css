@@ -1,0 +1,320 @@
+/* Симулятор управления ВЛ-80 — пульт и кабина */
+
+.sim-layout {
+    display: grid;
+    grid-template-columns: minmax(0, 1.4fr) minmax(320px, 1fr);
+    gap: 16px;
+    align-items: start;
+}
+
+.sim-cab {
+    padding: 12px;
+    border-radius: 18px;
+}
+
+#simView {
+    display: block;
+    width: 100%;
+    aspect-ratio: 16 / 9;
+    border-radius: 12px;
+    background: #0b0e13;
+    touch-action: none;
+}
+
+.sim-hud {
+    padding: 10px 4px 2px;
+}
+
+.sim-task {
+    font-weight: 600;
+    font-size: 15px;
+    margin: 0 0 4px;
+}
+
+.sim-status {
+    font-size: 14px;
+    opacity: 0.85;
+    margin: 0 0 4px;
+}
+
+.sim-msg {
+    font-size: 14px;
+    min-height: 40px;
+    margin: 0;
+    color: #ffd76e;
+}
+
+/* Пульт */
+.sim-panel {
+    background: linear-gradient(180deg, #3a3f47, #22252b);
+    border: 1px solid #4a505a;
+    border-radius: 18px;
+    padding: 16px;
+    color: #e8eaf0;
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.25);
+}
+
+.sim-panel-title {
+    margin: 0 0 10px;
+    font-size: 15px;
+    font-weight: 800;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    color: #cfd4dd;
+}
+
+.sim-gauges {
+    display: flex;
+    gap: 14px;
+    justify-content: center;
+    margin-bottom: 10px;
+}
+
+.gauge {
+    text-align: center;
+}
+
+.gauge svg {
+    width: 128px;
+    height: 128px;
+}
+
+.gauge-face {
+    fill: #14171c;
+    stroke: #565b64;
+    stroke-width: 2;
+}
+
+.gauge-ticks line {
+    stroke: #9aa2ad;
+    stroke-width: 2;
+}
+
+.gauge-ticks line.big {
+    stroke: #e8eaf0;
+    stroke-width: 3;
+}
+
+.gauge-needle {
+    stroke: #ff5d5d;
+    stroke-width: 4;
+    stroke-linecap: round;
+}
+
+.gauge-num {
+    fill: #ffffff;
+    font-size: 20px;
+    font-weight: 800;
+    text-anchor: middle;
+    font-family: inherit;
+}
+
+.gauge-unit {
+    fill: #9aa2ad;
+    font-size: 11px;
+    text-anchor: middle;
+    font-family: inherit;
+}
+
+.gauge-cap {
+    margin: 4px 0 0;
+    font-size: 12px;
+    color: #cfd4dd;
+}
+
+.sim-lamps {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px 16px;
+    justify-content: center;
+    padding: 8px 0 12px;
+    border-top: 1px solid #4a505a;
+    border-bottom: 1px solid #4a505a;
+    margin-bottom: 12px;
+    font-size: 12.5px;
+    color: #cfd4dd;
+}
+
+.lamp-wrap {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+}
+
+.lamp {
+    width: 13px;
+    height: 13px;
+    border-radius: 50%;
+    background: #3a3f47;
+    border: 1px solid #565b64;
+    display: inline-block;
+}
+
+.lamp.on-green { background: #39d353; box-shadow: 0 0 8px #39d353; border-color: #39d353; }
+.lamp.on-amber { background: #ffd76e; box-shadow: 0 0 8px #ffd76e; border-color: #ffd76e; }
+.lamp.on-blue { background: #6ea8ff; box-shadow: 0 0 8px #6ea8ff; border-color: #6ea8ff; }
+.lamp.on-red { background: #ff5d5d; box-shadow: 0 0 8px #ff5d5d; border-color: #ff5d5d; }
+
+.sim-controls {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+}
+
+.sim-block-title {
+    display: block;
+    margin: 0 0 8px;
+    font-size: 13px;
+    font-weight: 700;
+    color: #9aa2ad;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+}
+
+.sim-block-hint {
+    margin: 6px 0 0;
+    font-size: 12px;
+    color: #9aa2ad;
+}
+
+.sim-rev {
+    display: flex;
+    gap: 8px;
+}
+
+.sim-key {
+    flex: 1;
+    padding: 10px 12px;
+    border-radius: 10px;
+    background: #2f333a;
+    border: 1px solid #4a505a;
+    border-bottom-width: 3px;
+    color: #dfe3ea;
+    font-family: inherit;
+    font-size: 13.5px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background 0.15s, transform 0.05s;
+}
+
+.sim-key:active { transform: translateY(1px); }
+.sim-key.on {
+    background: #2c4a24;
+    border-color: #39d353;
+    color: #d3f8c4;
+    box-shadow: inset 0 0 10px rgba(57, 211, 83, 0.25);
+}
+.sim-key.on-amber {
+    background: #4a3a12;
+    border-color: #ffd76e;
+    color: #ffe9b3;
+}
+
+.sim-key-horn.on {
+    background: #12324a;
+    border-color: #6ea8ff;
+    color: #cfe4ff;
+}
+
+/* Штурвал */
+.wheel-row {
+    display: flex;
+    gap: 14px;
+    align-items: center;
+}
+
+.sim-wheel {
+    width: 150px;
+    height: 150px;
+    flex: none;
+    border-radius: 50%;
+    background: radial-gradient(circle at 35% 30%, #6a707a, #23262c 70%);
+    border: 3px solid #565b64;
+    box-shadow: 0 6px 16px rgba(0, 0, 0, 0.4);
+    position: relative;
+    touch-action: none;
+    cursor: grab;
+}
+
+.sim-wheel:active { cursor: grabbing; }
+
+.wheel-face {
+    position: absolute;
+    inset: 12px;
+    border-radius: 50%;
+    border: 1px dashed #6a707a;
+    will-change: transform;
+}
+
+.wheel-handle {
+    position: absolute;
+    top: -6px;
+    left: 50%;
+    width: 12px;
+    height: 26px;
+    margin-left: -6px;
+    border-radius: 6px;
+    background: linear-gradient(180deg, #ffd76e, #b98a2c);
+    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.5);
+}
+
+.wheel-side {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    min-width: 0;
+}
+
+.wheel-pos {
+    margin: 0;
+    font-size: 13px;
+    color: #cfd4dd;
+    font-variant-numeric: tabular-nums;
+}
+
+#brakeRange {
+    width: 100%;
+    accent-color: #ff5d5d;
+}
+
+.sim-keys {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 8px;
+}
+
+.sim-help {
+    margin-top: 18px;
+    padding: 16px 20px;
+    border-radius: 16px;
+}
+
+.sim-help-title {
+    margin: 0 0 8px;
+    font-weight: 800;
+}
+
+.sim-help-list {
+    margin: 0;
+    padding-left: 22px;
+    display: grid;
+    gap: 6px;
+}
+
+.sim-help-keys {
+    margin: 10px 0 0;
+    font-size: 13.5px;
+    opacity: 0.85;
+}
+
+@media (max-width: 980px) {
+    .sim-layout {
+        grid-template-columns: 1fr;
+    }
+}
+
+@media (max-width: 520px) {
+    .sim-gauges { flex-wrap: wrap; }
+    .sim-keys { grid-template-columns: 1fr; }
+    .wheel-row { flex-wrap: wrap; }
+}
