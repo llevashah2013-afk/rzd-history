@@ -94,8 +94,7 @@ async function renderPopularLocos() {
         grid.innerHTML = ids.map(id => all.find(l => l.id === id)).filter(Boolean).map(loc =>
             `<a class="loco-card glass" href="pages/locomotives.html#loco-${loc.id}">${loc.photo
                 ? `<figure class="loco-photo"><img src="${loc.photo.url}" alt="${loc.name}" loading="lazy"></figure>`
-                : `<figure class="loco-photo loco-photo-empty"><span>Фото серии пока не найдено</span></figure>`}
-<span class="loco-chip chip-${loc.category}">${CATEGORY_TITLES[loc.category]}</span><h3>${loc.name}</h3><p class="loco-years">${loc.years} · ${loc.factory}</p><p>${loc.oneLine}</p></a>`
+                : `<figure class="loco-photo loco-photo-empty"><span>Фото серии пока не найдено</span></figure>`}<span class="loco-chip chip-${loc.category}">${CATEGORY_TITLES[loc.category]}</span><h3>${loc.name}</h3><p class="loco-years">${loc.years} · ${loc.factory}</p><p>${loc.oneLine}</p></a>`
         ).join("");
     } catch (err) {
         grid.innerHTML = `<p class="section-lead">Не удалось загрузить каталог (${err.message}). Если открыл файл напрямую, запусти сайт через GitHub Pages или локальный сервер — смотри README.</p>`;
