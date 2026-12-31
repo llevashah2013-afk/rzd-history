@@ -126,3 +126,125 @@
     .era-card summary { gap: 10px; }
     .modal-card { padding: 20px 16px 24px; }
 }
+
+/* ---------- НОВЫЕ РАЗДЕЛЫ: эволюция, галерея, викторина, словарь, карта ---------- */
+
+/* Подпись «Настройки» у шестерёнки — на широких экранах */
+.glass-gear-btn {
+    width: auto;
+    height: auto;
+    padding: 8px 14px;
+    border-radius: 999px;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+}
+.glass-gear-btn svg { width: 20px; height: 20px; }
+.glass-gear-btn .glass-btn-label { display: none; font-size: 13px; font-weight: 600; }
+@media (min-width: 960px) {
+    .glass-gear-btn .glass-btn-label { display: inline; }
+}
+
+/* Эволюция: хронологический список */
+.evo-list { display: grid; gap: 12px; margin-top: 14px; }
+.evo-item { display: flex; gap: 14px; align-items: center; padding: 14px; }
+.evo-year {
+    flex: none; width: 62px; text-align: center;
+    font-weight: 800; font-size: 19px; color: var(--accent);
+}
+.evo-item .loco-photo { flex: none; width: 150px; margin: 0; }
+.evo-item .loco-photo img { width: 100%; height: 92px; object-fit: cover; border-radius: 10px; display: block; }
+.evo-text { flex: 1; min-width: 0; }
+.evo-text h3 { margin: 6px 0 2px; font-size: 18px; }
+.evo-line { color: var(--text-dim); font-size: 14px; }
+.evo-go { display: inline-block; margin-top: 6px; font-size: 13px; color: var(--accent); }
+@media (max-width: 640px) {
+    .evo-item { flex-wrap: wrap; }
+    .evo-item .loco-photo { width: 100%; }
+    .evo-item .loco-photo img { height: 150px; }
+}
+
+/* Галерея */
+.gal-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 14px; margin-top: 14px; }
+.gal-item { margin: 0; overflow: hidden; border-radius: 16px; cursor: zoom-in; }
+.gal-item img { width: 100%; height: 170px; object-fit: cover; display: block; }
+.gal-item figcaption { padding: 10px 12px; font-size: 12.5px; color: var(--text-dim); display: grid; gap: 3px; }
+.gal-item figcaption b { color: var(--text); font-size: 14px; }
+.lightbox {
+    position: fixed; inset: 0; z-index: 80;
+    background: rgba(4, 10, 22, 0.88);
+    display: flex; align-items: center; justify-content: center;
+    padding: 24px;
+}
+.lightbox img { max-width: min(1100px, 100%); max-height: 74vh; border-radius: 14px; display: block; }
+.lightbox-cap { margin-top: 12px; text-align: center; color: #fff; font-size: 14px; display: grid; gap: 4px; }
+.lightbox-cap a { color: #9fc3ff; }
+.lightbox-close { position: absolute; top: 18px; right: 22px; }
+
+/* Викторина */
+.quiz-box { max-width: 660px; margin: 0 auto; padding: 24px; text-align: center; }
+.quiz-q { font-size: 19px; font-weight: 600; margin: 6px 0 14px; }
+.quiz-photo-wrap { margin: 0 auto 14px; }
+.quiz-photo-wrap img {
+    max-width: 460px; width: 100%; border-radius: 14px;
+    display: block; margin: 0 auto;
+}
+.quiz-options { display: grid; gap: 10px; margin-top: 14px; }
+.opt-btn {
+    text-align: left; padding: 13px 16px; border-radius: 14px;
+    border: 1px solid var(--glass-border); background: var(--glass-bg);
+    color: var(--text); font-size: 15px; cursor: pointer;
+    font-family: inherit;
+}
+.opt-btn:hover:not(:disabled) { border-color: var(--accent); }
+.opt-btn.correct { border-color: #34c759; background: rgba(52, 199, 89, 0.16); }
+.opt-btn.wrong { border-color: #ff5b5b; background: rgba(255, 91, 91, 0.14); }
+.opt-btn:disabled { cursor: default; }
+.quiz-progress { color: var(--text-dim); font-size: 13px; }
+.quiz-feedback { margin-top: 12px; font-size: 14.5px; color: var(--text-dim); min-height: 42px; }
+.quiz-score { font-size: 15px; color: var(--text-dim); margin-bottom: 8px; }
+
+/* Словарь */
+.dict-search {
+    width: 100%; max-width: 480px; margin: 0 auto 20px; display: block;
+    padding: 12px 16px; border-radius: 14px;
+    border: 1px solid var(--glass-border);
+    background: var(--glass-bg); color: var(--text);
+    font-size: 15px; font-family: inherit;
+}
+.dict-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: 12px; }
+.dict-card { padding: 16px; border-radius: 16px; }
+.dict-card b { display: block; margin-bottom: 6px; font-size: 16px; }
+.dict-card p { color: var(--text-dim); font-size: 14px; margin: 0; }
+
+/* Карта */
+.map-svg {
+    width: 100%; height: auto; display: block;
+    border-radius: 16px; margin-top: 16px;
+    background: linear-gradient(180deg, rgba(10, 18, 38, 0.4), rgba(6, 12, 26, 0.55));
+}
+.map-line { fill: none; stroke-width: 3.4; stroke-linecap: round; stroke-linejoin: round; }
+.map-line.ts { stroke: var(--accent); }
+.map-line.bam { stroke: #34c759; }
+.map-line-label { font-size: 13px; fill: var(--accent); font-weight: 600; }
+.map-line-label.bam-label { fill: #34c759; }
+.map-lake { fill: rgba(120, 170, 255, 0.28); stroke: rgba(160, 200, 255, 0.5); stroke-width: 1; }
+.map-lake-label { font-size: 10.5px; fill: var(--text-dim); }
+.map-note { font-size: 11.5px; fill: var(--text-dim); }
+.map-city { cursor: pointer; }
+.map-city circle { fill: var(--accent); stroke: rgba(255, 255, 255, 0.75); stroke-width: 1.4; }
+.map-city.bam-city circle { fill: #34c759; }
+.map-city text { font-size: 11.5px; fill: var(--text); font-weight: 600; }
+.map-city:hover circle, .map-city:focus circle { stroke: var(--accent); stroke-width: 2.4; }
+.map-city:focus { outline: none; }
+.map-info { margin-top: 14px; padding: 16px 18px; border-radius: 14px; min-height: 88px; }
+.map-info p { color: var(--text-dim); font-size: 14.5px; margin: 6px 0 0; }
+.map-tag {
+    margin-left: 8px; padding: 2px 10px; border-radius: 999px;
+    font-size: 11.5px; border: 1px solid var(--glass-border);
+    color: var(--text-dim);
+}
+
+/* 3D-сцена: не применяем «жидкое стекло» к полотну сцены,
+   иначе блик на канвасе выглядит как дымка поверх рендера */
+.three-wrap.glass::before, .three-wrap.glass::after { display: none; }
