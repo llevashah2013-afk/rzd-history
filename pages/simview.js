@@ -1,8 +1,9 @@
-/* Вид из кабины ВЛ-80: рендер сцены (v5). Подключается после simaudio.js и до vl80sim.js.
+/* Вид из кабины ВЛ-80: рендер сцены (v6). Подключается после simaudio.js и до vl80sim.js.
    SimView.setState(st) — состояние из vl80sim.js; SimView.draw(time) — отрисовка кадра.
-   Интерьер кабины: pages/simcab.js (динамически; пока не загружен — простая рама).
-   v4: туман глубины, тени, просёлок, вокзалы, тряска камеры.
-   v5: интерьер вынесен в simcab.js (текстура пульта, приборы, штурвал, кран). */
+   Интерьер кабины: pages/simcab.js; дождь на стекле: pages/simrain.js (оба динамически).
+   v6: погодный режим rain — пасмурное небо, сильнее туман, второй путь слева, водоём справа,
+   серый оверлей сцены, дождь и дворник поверх стекла (SimRain).
+   v4: туман глубины, тени, просёлок, вокзалы, тряска камеры. */
 "use strict";
 (function () {
   const canvas = document.getElementById("simView");
@@ -13,9 +14,15 @@
     tag.src = "simcab.js";
     document.head.appendChild(tag);
   }
+  if (!window.SimRain) {
+    const tag2 = document.createElement("script");
+    tag2.src = "simrain.js";
+    document.head.appendChild(tag2);
+  }
   const ST_FALLBACK = [{ km: 5, name: "Разъезд Сортировочный" }, { km: 10, name: "Островная" }, { km: 15, name: "Луговая", final: true }];
   let dpr = 1, W = 0, H = 0, horizon = 0;
   let st = { v: 0, dist: 0, light: false };
+  let overcast = false;
   window.SimView = {
     setState: function (s) { st = s; },
     draw: function (time) { render(time); }
@@ -41,7 +48,7 @@
     return "rgb(" + a.map(function (v, i) { return Math.round(v + (b[i] - v) * t); }).join(",") + ")";
   }
   function fog(col, z) {
-    const t = Math.min(0.55, Math.max(0, (z - 70) / 320));
+    const t = overcast ? Math.min(0.75, Math.max(0, (z - 40) / 220)) : Math.min(0.55, Math.max(0, (z - 70) / 320));
     return t > 0 ? hexMix(col, FOG, t) : col;
   }
   function poly(pts) {
@@ -50,49 +57,69 @@
     ctx.closePath(); ctx.fill();
   }
   function drawSky(time) {
-    const sky = ctx.createLinearGradient(0, 0, 0, horizon);
-    sky.addColorStop(0, "#3f6fb8");
-    sky.addColorStop(0.55, "#8db4dd");
-    sky.addColorStop(0.85, "#cfd9e4");
-    sky.addColorStop(1, "#ead9c4");
+    const sky = overcast ? ctx.createLinearGradient(0, 0, 0, horizon) : ctx.createLinearGradient(0, 0, 0, horizon);
+    if (overcast) {
+      sky.addColorStop(0, "#7f8992");
+      sky.addColorStop(0.6, "#9aa2a9");
+      sky.addColorStop(1, "#c0c6ca");
+    } else {
+      sky.addColorStop(0, "#3f6fb8");
+      sky.addColorStop(0.55, "#8db4dd");
+      sky.addColorStop(0.85, "#cfd9e4");
+      sky.addColorStop(1, "#ead9c4");
+    }
     ctx.fillStyle = sky;
     ctx.fillRect(0, 0, W, horizon + 2);
-    const sx = W * 0.74, sy = horizon * 0.4;
-    const sg = ctx.createRadialGradient(sx, sy, 2, sx, sy, 46 * dpr);
-    sg.addColorStop(0, "rgba(255,246,210,0.98)");
-    sg.addColorStop(0.25, "rgba(255,236,170,0.55)");
-    sg.addColorStop(1, "rgba(255,236,170,0)");
-    ctx.fillStyle = sg;
-    ctx.fillRect(sx - 60 * dpr, sy - 60 * dpr, 120 * dpr, 120 * dpr);
-    for (let i = 0; i < 2; i++) {
-      const span = W + 500 * dpr;
-      const cx = ((i * span / 2 + time * 0.002 - st.dist * 1000 * 0.02) % span + span) % span - 250 * dpr;
-      const cy = H * (0.05 + i * 0.03);
-      ctx.fillStyle = "rgba(255,255,255,0.3)";
-      ctx.beginPath();
-      ctx.ellipse(cx, cy, 130 * dpr, 5 * dpr, -0.05, 0, Math.PI * 2);
-      ctx.ellipse(cx + 60 * dpr, cy + 7 * dpr, 90 * dpr, 3.5 * dpr, -0.04, 0, Math.PI * 2);
-      ctx.fill();
+    if (overcast) {
+      for (let i = 0; i < 3; i++) {
+        const span = W + 400 * dpr;
+        const cx = ((i * span / 3 + time * 0.0015 - st.dist * 1000 * 0.015) % span + span) % span - 200 * dpr;
+        const cy = H * (0.04 + i * 0.05);
+        ctx.fillStyle = "rgba(112,122,132,0.35)";
+        ctx.beginPath();
+        ctx.ellipse(cx, cy, 150 * dpr, 10 * dpr, -0.03, 0, Math.PI * 2);
+        ctx.ellipse(cx + 70 * dpr, cy + 9 * dpr, 110 * dpr, 7 * dpr, -0.02, 0, Math.PI * 2);
+        ctx.fill();
+      }
+    } else {
+      const sx = W * 0.74, sy = horizon * 0.4;
+      const sg = ctx.createRadialGradient(sx, sy, 2, sx, sy, 46 * dpr);
+      sg.addColorStop(0, "rgba(255,246,210,0.98)");
+      sg.addColorStop(0.25, "rgba(255,236,170,0.55)");
+      sg.addColorStop(1, "rgba(255,236,170,0)");
+      ctx.fillStyle = sg;
+      ctx.fillRect(sx - 60 * dpr, sy - 60 * dpr, 120 * dpr, 120 * dpr);
+      for (let i = 0; i < 2; i++) {
+        const span = W + 500 * dpr;
+        const cx = ((i * span / 2 + time * 0.002 - st.dist * 1000 * 0.02) % span + span) % span - 250 * dpr;
+        const cy = H * (0.05 + i * 0.03);
+        ctx.fillStyle = "rgba(255,255,255,0.3)";
+        ctx.beginPath();
+        ctx.ellipse(cx, cy, 130 * dpr, 5 * dpr, -0.05, 0, Math.PI * 2);
+        ctx.ellipse(cx + 60 * dpr, cy + 7 * dpr, 90 * dpr, 3.5 * dpr, -0.04, 0, Math.PI * 2);
+        ctx.fill();
+      }
+      for (let i = 0; i < 4; i++) {
+        const span = W + 360 * dpr;
+        const cx = ((i * span / 4 + time * 0.004 - st.dist * 1000 * 0.03) % span + span) % span - 180 * dpr;
+        const cy = H * (0.09 + (i % 3) * 0.07);
+        const cs = (16 + hash(i) * 14) * dpr;
+        ctx.fillStyle = "rgba(255,255,255,0.85)";
+        ctx.beginPath();
+        ctx.ellipse(cx, cy, cs * 2.2, cs * 0.65, 0, 0, Math.PI * 2);
+        ctx.ellipse(cx - cs, cy + cs * 0.14, cs * 1.4, cs * 0.5, 0, 0, Math.PI * 2);
+        ctx.ellipse(cx + cs * 1.5, cy + cs * 0.18, cs * 1.6, cs * 0.55, 0, 0, Math.PI * 2);
+        ctx.fill();
+      }
+      const warm = ctx.createRadialGradient(sx, sy, 10, sx, sy, W * 0.8);
+      warm.addColorStop(0, "rgba(255,222,150,0.12)");
+      warm.addColorStop(1, "rgba(255,222,150,0)");
+      ctx.fillStyle = warm;
+      ctx.fillRect(0, 0, W, horizon);
     }
-    for (let i = 0; i < 4; i++) {
-      const span = W + 360 * dpr;
-      const cx = ((i * span / 4 + time * 0.004 - st.dist * 1000 * 0.03) % span + span) % span - 180 * dpr;
-      const cy = H * (0.09 + (i % 3) * 0.07);
-      const cs = (16 + hash(i) * 14) * dpr;
-      ctx.fillStyle = "rgba(255,255,255,0.85)";
-      ctx.beginPath();
-      ctx.ellipse(cx, cy, cs * 2.2, cs * 0.65, 0, 0, Math.PI * 2);
-      ctx.ellipse(cx - cs, cy + cs * 0.14, cs * 1.4, cs * 0.5, 0, 0, Math.PI * 2);
-      ctx.ellipse(cx + cs * 1.5, cy + cs * 0.18, cs * 1.6, cs * 0.55, 0, 0, Math.PI * 2);
-      ctx.fill();
-    }
-    const warm = ctx.createRadialGradient(sx, sy, 10, sx, sy, W * 0.8);
-    warm.addColorStop(0, "rgba(255,222,150,0.12)");
-    warm.addColorStop(1, "rgba(255,222,150,0)");
-    ctx.fillStyle = warm;
-    ctx.fillRect(0, 0, W, horizon);
   }
   function drawBirds(time) {
+    if (overcast) return;
     ctx.strokeStyle = "rgba(40,50,60,0.7)";
     for (let i = 0; i < 3; i++) {
       const span = W + 240;
@@ -109,7 +136,7 @@
     }
   }
   function drawHills() {
-    ctx.fillStyle = fog("#8fa3b8", 320);
+    ctx.fillStyle = fog(overcast ? "#7b8894" : "#8fa3b8", 320);
     ctx.beginPath();
     ctx.moveTo(0, horizon);
     for (let x = 0; x <= W; x += 12 * dpr) {
@@ -118,7 +145,7 @@
       ctx.lineTo(x, Math.min(y, horizon));
     }
     ctx.lineTo(W, horizon); ctx.closePath(); ctx.fill();
-    ctx.fillStyle = fog("#6b8158", 180);
+    ctx.fillStyle = fog(overcast ? "#5a6a4e" : "#6b8158", 180);
     ctx.beginPath();
     ctx.moveTo(0, horizon);
     for (let x = 0; x <= W; x += 10 * dpr) {
@@ -128,8 +155,8 @@
     }
     ctx.lineTo(W, horizon); ctx.closePath(); ctx.fill();
     const haze = ctx.createLinearGradient(0, horizon - 70 * dpr, 0, horizon + 4);
-    haze.addColorStop(0, "rgba(222,232,242,0)");
-    haze.addColorStop(1, "rgba(222,232,242,0.45)");
+    haze.addColorStop(0, "rgba(215,222,228,0)");
+    haze.addColorStop(1, overcast ? "rgba(205,212,216,0.6)" : "rgba(222,232,242,0.45)");
     ctx.fillStyle = haze;
     ctx.fillRect(0, horizon - 70 * dpr, W, 74 * dpr);
     ctx.fillStyle = fog("#42563a", 120);
@@ -142,15 +169,21 @@
     }
     ctx.lineTo(W, horizon); ctx.closePath(); ctx.fill();
     const g = ctx.createLinearGradient(0, horizon, 0, H);
-    g.addColorStop(0, "#93a077");
-    g.addColorStop(0.4, "#7a8a63");
-    g.addColorStop(1, "#45503a");
+    if (overcast) {
+      g.addColorStop(0, "#7c8770");
+      g.addColorStop(0.4, "#657457");
+      g.addColorStop(1, "#3a4434");
+    } else {
+      g.addColorStop(0, "#93a077");
+      g.addColorStop(0.4, "#7a8a63");
+      g.addColorStop(1, "#45503a");
+    }
     ctx.fillStyle = g;
     ctx.fillRect(0, horizon, W, H - horizon);
   }
   function drawFields() {
     const zc = st.dist * 1000;
-    const cols = ["#8a9a5f", "#9caf68", "#a8b06a", "#7e9159"];
+    const cols = overcast ? ["#6e7c50", "#798a58", "#82896a", "#63744f"] : ["#8a9a5f", "#9caf68", "#a8b06a", "#7e9159"];
     const i0 = Math.floor((zc - 40) / 40);
     for (let i = i0; i < i0 + 8; i++) {
       const z1 = i * 40, z2 = z1 + 40 * (0.6 + hash(i) * 0.4);
@@ -168,12 +201,30 @@
       }
     }
   }
+  function drawPond(time) {
+    const zc = st.dist * 1000;
+    const p1 = proj(6, 15 + curveOff(zc + 6), 0.1), p2 = proj(160, 15 + curveOff(zc + 160), 0.1);
+    const p3 = proj(160, 34 + curveOff(zc + 160), 0.1), p4 = proj(6, 34 + curveOff(zc + 6), 0.1);
+    if (p4[1] < horizon - 2) return;
+    ctx.fillStyle = overcast ? "#5d707c" : "#7fa3b5";
+    poly([p1, p2, p3, p4]);
+    ctx.strokeStyle = "rgba(232,242,248,0.22)";
+    ctx.lineWidth = Math.max(0.8, 1.2 * dpr);
+    for (let k = 0; k < 9; k++) {
+      const zz = 10 + k * 16 + Math.sin(time * 0.0012 + k) * 2;
+      const dz = zz - zc;
+      if (dz < 4 || dz > 150) continue;
+      const a = proj(dz, 16.5 + curveOff(zc + zz), 0.1), b = proj(dz, 19.5 + curveOff(zc + zz), 0.1);
+      if (a[1] < horizon) continue;
+      ctx.beginPath(); ctx.moveTo(a[0], a[1]); ctx.lineTo(b[0], b[1]); ctx.stroke();
+    }
+  }
   function drawRoad() {
     const zc = st.dist * 1000, zB = zc + 250;
     const p1 = proj(2, -7.5 + curveOff(zc + 2), 0), p2 = proj(250, -7.5 + curveOff(zB), 0);
     const p3 = proj(250, -10.5 + curveOff(zB), 0), p4 = proj(2, -10.5 + curveOff(zc + 2), 0);
     if (p4[1] < horizon - 2) return;
-    ctx.fillStyle = fog("#8a8377", 60);
+    ctx.fillStyle = fog(overcast ? "#78726a" : "#8a8377", 60);
     poly([p1, p2, p3, p4]);
     ctx.strokeStyle = "rgba(255,255,255,0.12)";
     ctx.lineWidth = Math.max(1, 2 * dpr);
@@ -186,6 +237,7 @@
       const z = i * step + hash(i) * 8, dz = z - zc;
       if (dz < 1) continue;
       const side = i % 2 === 0 ? -1 : 1;
+      if (side === 1 && hash(i * 11) > 0.75) continue;
       const x = side * (7 + hash(i * 7) * 7) + curveOff(z);
       const hgt = 2.6 + hash(i * 3) * 2.8;
       const base = proj(dz, x, 0), top = proj(dz, x, hgt);
@@ -195,13 +247,13 @@
       ctx.beginPath();
       ctx.ellipse(base[0] + w * 1.2, base[1] - 1.5 * dpr, w * 1.7, w * 0.4, 0, 0, Math.PI * 2);
       ctx.fill();
-      ctx.fillStyle = fog("#2e4432", dz);
+      ctx.fillStyle = fog(overcast ? "#26382e" : "#2e4432", dz);
       ctx.beginPath();
       ctx.moveTo(top[0], top[1]);
       ctx.lineTo(base[0] - w, base[1]);
       ctx.lineTo(base[0] + w, base[1]);
       ctx.closePath(); ctx.fill();
-      ctx.fillStyle = fog("#243528", dz);
+      ctx.fillStyle = fog(overcast ? "#1e2c24" : "#243528", dz);
       ctx.beginPath();
       ctx.moveTo(top[0], top[1] + (base[1] - top[1]) * 0.35);
       ctx.lineTo(base[0] - w * 0.62, base[1]);
@@ -209,9 +261,9 @@
       ctx.closePath(); ctx.fill();
     }
   }
-  function drawTrack() {
+  function drawTrack(dx) {
     const zc = st.dist * 1000;
-    const b0 = proj(Math.min(28, 0.6), -5.2, 0), b1 = proj(Math.min(28, 0.6), 5.2, 0), b2 = proj(28, 5.2, 0), b3 = proj(28, -5.2, 0);
+    const b0 = proj(Math.min(28, 0.6), -5.2 + dx, 0), b1 = proj(Math.min(28, 0.6), 5.2 + dx, 0), b2 = proj(28, 5.2 + dx, 0), b3 = proj(28, -5.2 + dx, 0);
     ctx.fillStyle = "#6b655c";
     ctx.beginPath();
     ctx.moveTo(b0[0], Math.max(b0[1], horizon));
@@ -219,11 +271,11 @@
     ctx.lineTo(b2[0], b2[1]);
     ctx.lineTo(b3[0], b3[1]);
     ctx.closePath(); ctx.fill();
-    ctx.fillStyle = "#7d776c";
+    ctx.fillStyle = overcast ? "#726c62" : "#7d776c";
     for (let k = 0; k < 42; k++) {
       const zz = Math.floor(zc) + k * 0.7, dz = zz - zc;
       if (dz < 0.6 || dz > 24) continue;
-      const x = (hash(zz) * 9 - 4.5) + curveOff(zz);
+      const x = dx + (hash(zz) * 9 - 4.5) + curveOff(zz);
       const p = proj(dz, x, 0);
       ctx.fillRect(p[0], p[1] - 1.2 * dpr, Math.max(1.4, 2.4 * dpr), Math.max(1.2, 2 * dpr));
     }
@@ -232,7 +284,7 @@
       const z = tie0 + zi * 4, dz = z - zc;
       if (dz < 0.6) continue;
       const c = curveOff(z);
-      const a = proj(dz, -3.4 + c, 0.02), b = proj(dz, 3.4 + c, 0.02);
+      const a = proj(dz, -3.4 + dx + c, 0.02), b = proj(dz, 3.4 + dx + c, 0.02);
       if (a[1] > H + 4) continue;
       const grad = ctx.createLinearGradient(0, a[1] - 3 * dpr, 0, a[1] + 3 * dpr);
       grad.addColorStop(0, "#5a4732");
@@ -241,7 +293,7 @@
       ctx.lineWidth = Math.max(2, 4.4 * dpr);
       ctx.beginPath(); ctx.moveTo(a[0], a[1]); ctx.lineTo(b[0], b[1]); ctx.stroke();
     }
-    for (const rx of [-1.44, 1.44]) {
+    for (const rx of [-1.44 + dx, 1.44 + dx]) {
       ctx.strokeStyle = "rgba(20,22,18,0.22)";
       ctx.lineWidth = Math.max(3, 6.4 * dpr);
       const a1 = proj(2, rx + curveOff(zc + 2), 0.02), a2 = proj(140, rx + curveOff(zc + 140), 0.02);
@@ -252,14 +304,14 @@
       const z = j0 + ji * 25, dz = z - zc;
       if (dz < 0.6) continue;
       const c = curveOff(z);
-      for (const rx of [-1.44, 1.44]) {
+      for (const rx of [-1.44 + dx, 1.44 + dx]) {
         const a = proj(dz, rx + c, 0.2), b = proj(dz, rx + c, 0.05);
         ctx.strokeStyle = "#2b2f36";
         ctx.lineWidth = Math.max(1.4, 2.6 * dpr);
         ctx.beginPath(); ctx.moveTo(a[0], a[1]); ctx.lineTo(b[0], b[1]); ctx.stroke();
       }
     }
-    for (const rx of [-1.44, 1.44]) {
+    for (const rx of [-1.44 + dx, 1.44 + dx]) {
       ctx.lineWidth = Math.max(2, 3.2 * dpr);
       for (let z = 2; z <= 150; z += 4) {
         const c = curveOff(zc + z);
@@ -277,6 +329,7 @@
       const z = i * 2 + hash(i) * 1.5, dz = z - zc;
       if (dz < 0.6 || dz > 30) continue;
       for (const side of [-1, 1]) {
+        if (side === -1 && hash(i * 5) > 0.8) continue;
         const x = side * (5.4 + hash(i * 3 + side) * 2) + curveOff(z);
         const b = proj(dz, x, 0), t = proj(dz, x, 0.28 + hash(i * 7) * 0.2);
         ctx.strokeStyle = fog("#5e7046", dz);
@@ -484,6 +537,7 @@
   }
   function render(time) {
     resize();
+    overcast = st.weather === "rain";
     ctx.clearRect(0, 0, W, H);
     const sp = Math.min(1, Math.abs(st.v) / 112);
     ctx.save();
@@ -495,9 +549,11 @@
     drawBirds(time);
     drawHills();
     drawFields();
+    drawPond(time);
     drawRoad();
     drawTrees();
-    drawTrack();
+    drawTrack(-4.2);
+    drawTrack(0);
     drawGrass();
     drawCatenary();
     drawSignals();
@@ -505,7 +561,12 @@
     drawStations();
     drawKmPosts();
     drawLight();
+    if (overcast) {
+      ctx.fillStyle = "rgba(130,142,150,0.14)";
+      ctx.fillRect(0, 0, W, H);
+    }
     ctx.restore();
     drawCab();
+    if (window.SimRain) window.SimRain.draw(ctx, st, W, H, dpr, time);
   }
 })();
