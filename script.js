@@ -8,7 +8,7 @@
 window.SECTIONS = [
     { href: "pages/history.html", title: "История железных дорог", text: "8 эпох от первых дорог Российской империи до современных РЖД.", icon: "<svg viewBox='0 0 24 24'><path d='M4 19h16M4 15h10M4 11h13M4 7h8'/></svg>" },
     { href: "pages/locomotives.html", title: "Каталог локомотивов", text: "24 серии: электровозы, тепловозы и электропоезда с историей и ТТХ.", icon: "<svg viewBox='0 0 24 24'><rect x='3' y='10' width='15' height='7' rx='2'/><circle cx='8' cy='19' r='1.5'/><circle cx='13' cy='19' r='1.5'/><path d='M18 13h3v4h-3M6 10V7h6v3'/></svg>" },
-    { href: "pages/models3d.html", title: "3D-модели", text: "Витрина Three.js: вращение, зум, загрузка своих GLB/GLTF. Настоящие модели серий пока не добавлены — честно помечаем.", icon: "<svg viewBox='0 0 24 24'><path d='M12 3l8 4.5v9L12 21l-8-4.5v-9z'/><path d='M12 12l8-4.5M12 12L4 7.5M12 12v9'/></svg>" },
+    { href: "pages/models3d.html", title: "3D-модели", text: "Витрина Three.js: настоящие GLB-модели из интернета, вращение, зум, загрузка своих файлов.", icon: "<svg viewBox='0 0 24 24'><path d='M12 3l8 4.5v9L12 21l-8-4.5v-9z'/><path d='M12 12l8-4.5M12 12L4 7.5M12 12v9'/></svg>" },
     { href: "pages/evolution.html", title: "От старых к новым", text: "Эволюция тяги: ВЛ60, ВЛ80, ЭР1, ЭД4 и современные машины.", icon: "<svg viewBox='0 0 24 24'><path d='M4 17l6-6 4 4 6-8'/><path d='M20 7v5h-5'/></svg>" },
     { href: "pages/children-railways.html", title: "Детские железные дороги", text: "Что такое ДЖД, как появились первые дороги и чем славится Красноярская.", icon: "<svg viewBox='0 0 24 24'><path d='M12 3a7 7 0 0 1 7 7c0 5-7 11-7 11S5 15 5 10a7 7 0 0 1 7-7z'/><circle cx='12' cy='10' r='2.5'/></svg>" },
     { href: "pages/gallery.html", title: "Фотогалереи", text: "Фото 19 серий с фильтрами, подписями и лайтбоксом. Галерея ДЖД появится позже.", icon: "<svg viewBox='0 0 24 24'><rect x='3' y='5' width='18' height='14' rx='2'/><circle cx='8.5' cy='10' r='1.5'/><path d='M21 16l-5-5-4 4-2-2-7 6'/></svg>" },
@@ -34,6 +34,8 @@ window.LOCO_FILES = [
 window.CATEGORY_TITLES = { electric: "Электровоз", diesel: "Тепловоз", emu: "Электропоезд" };
 
 window.UPDATES = [
+    { date: "31.12.2026", text: "3D-витрина: настоящие GLB-модели из интернета (электровоз, тепловоз, пригородный поезд) — источник vinish.dev, лицензия CC BY 4.0. Если модель не подгрузилась, витрина покажет схематичную сцену." },
+    { date: "31.12.2026", text: "Зимний режим теперь можно выключить в настройках (шестерёнка в шапке): тумблер «Зимний режим (снег)»." },
     { date: "31.12.2026", text: "Зимнее оформление: на сайте падает снег — он показывается только в декабре–феврале и отключается, если в системе включено «меньше движения»." },
     { date: "31.12.2026", text: "Каталог вырос до 24 серий: добавлены ВЛ11, ВЛ85, ЭП2К, маневровый ЧМЭ3 и двухэтажный «Финист» (ЭГ2ТВ)." },
     { date: "31.12.2026", text: "Мобильные правки: декоративный огонёк в шапке больше не наезжает на текст, подпись «Настройки» прячется на узких экранах, кнопкам вернули воздух." },
@@ -154,11 +156,19 @@ function initScrollTop() {
 }
 
 /* =====================================================
-   Зимнее оформление — падающий снег
+   Зимний режим — падающий снег
    Показывается только в декабре–феврале; уважает настройку
-   «меньше движения» и не перехватывает клики.
+   «меньше движения» и выключается в настройках сайта.
    ===================================================== */
+const WINTER_KEY = "rzd-winter-on";
+
+function winterEnabled() {
+    return storeGet(WINTER_KEY) !== "0";
+}
+
 function initWinter() {
+    if (!winterEnabled()) return;
+    if (document.querySelector(".winter-snow")) return;
     const m = new Date().getMonth();
     if (m !== 0 && m !== 1 && m !== 11) return;
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
@@ -237,7 +247,7 @@ function initGlassSettings() {
     panel.innerHTML = `
         <div class="glass-panel glass" role="dialog" aria-label="Настройки эффекта стекла">
             <div class="glass-panel-head">
-                <p class="glass-panel-title">Настройки стекла</p>
+                <p class="glass-panel-title">Настройки</p>
                 <button type="button" class="btn-ghost" id="glassClose">Готово</button>
             </div>
             <label class="glass-row">
@@ -252,7 +262,14 @@ function initGlassSettings() {
                 <input type="range" id="glassIntRange" min="50" max="200" step="5" value="100">
                 <p class="glass-hint">50% — слабое стекло, 100% — как в iOS, 200% — самый заметный эффект. На слабых устройствах выбирай значения ниже 100%.</p>
             </div>
-            <p class="glass-hint">Настройки сохраняются в браузере и работают на всех страницах сайта.</p>
+            <label class="glass-row">
+                <span>Зимний режим (снег)</span>
+                <span class="glass-switch">
+                    <input type="checkbox" id="winterToggle">
+                    <i></i>
+                </span>
+            </label>
+            <p class="glass-hint">Снег идёт только в декабре–феврале. Выключи тумблер, если мешает, — он сразу исчезнет.</p>
         </div>`;
     document.body.appendChild(panel);
 
@@ -291,6 +308,19 @@ function initGlassSettings() {
         storeSet(GLASS_INT_KEY, e.target.value);
         apply();
     });
+
+    const winterToggle = document.getElementById("winterToggle");
+    if (winterToggle) {
+        winterToggle.checked = winterEnabled();
+        winterToggle.addEventListener("change", (e) => {
+            storeSet(WINTER_KEY, e.target.checked ? "1" : "0");
+            if (e.target.checked) initWinter();
+            else {
+                const w = document.querySelector(".winter-snow");
+                if (w) w.remove();
+            }
+        });
+    }
 
     apply();
 }
