@@ -24,6 +24,9 @@
         const title = window.CATEGORY_TITLES[loc.category] || "Локомотив";
         return `
             <button class="loco-card glass" type="button" data-id="${loc.id}">
+                ${loc.photo
+                    ? `<span class="loco-photo"><img src="${loc.photo.url}" alt="${escapeHtml(loc.name)}" loading="lazy"></span>`
+                    : `<span class="loco-photo loco-photo-empty"><span>Фото серии пока не найдено</span></span>`}
                 <span class="loco-chip chip-${loc.category}">${title}</span>
                 <h3>${escapeHtml(loc.name)}</h3>
                 <p class="loco-years">${escapeHtml(loc.years)} · ${escapeHtml(loc.factory)}</p>
@@ -50,6 +53,7 @@
             <span class="loco-chip chip-${loc.category}">${title}</span>
             <h3>${escapeHtml(loc.name)}</h3>
             <p class="modal-meta">${escapeHtml(loc.years)} · ${escapeHtml(loc.factory)}${loc.country ? " · " + escapeHtml(loc.country) : ""}</p>
+            ${loc.photo ? `<figure class="modal-photo"><img src="${loc.photo.url}" alt="${escapeHtml(loc.name)}"><figcaption>Фото: ${escapeHtml(loc.photo.author)} · ${escapeHtml(loc.photo.license)} · <a href="${loc.photo.pageUrl}" target="_blank" rel="noopener">Wikimedia Commons</a></figcaption></figure>` : ""}
             <div class="modal-block"><p><strong>${escapeHtml(loc.oneLine)}</strong></p><p>${escapeHtml(loc.description)}</p></div>
             <div class="modal-block"><h4>История серии</h4><p>${escapeHtml(loc.history)}</p></div>
             <div class="modal-block"><h4>Где работает</h4><p>${escapeHtml(loc.usage)}</p></div>
@@ -57,7 +61,7 @@
             ${factsList(loc.facts)}
             <div class="notice-3d">
                 <svg viewBox="0 0 24 24" style="width:20px;height:20px;flex:none;fill:none;stroke:var(--accent);stroke-width:2;stroke-linecap:round"><rect x='3' y='4' width='18' height='16' rx='2'/><path d='M3 9h18M9 20V9'/></svg>
-                <span>${loc.threeD ? "3D-модель подключается к каталогу." : "3D-модель этой серии пока не добавлена — она появится в отдельной витрине позже. Никаких подделок: пока модели нет, мы так и пишем."}</span>
+                <span>${loc.threeD ? "3D-модель подключается к каталогу." : "Настоящей 3D-модели этой серии пока нет — и мы не подменяем её макетом. Схематичные сцены и загрузку своих GLB/GLTF смотри в <a href=\"models3d.html\">3D-витрине</a>."}</span>
             </div>`;
         overlay.hidden = false;
         document.body.style.overflow = "hidden";
@@ -109,3 +113,4 @@
         }
     })();
 })();
+
