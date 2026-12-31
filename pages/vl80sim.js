@@ -1,6 +1,7 @@
-/* Симулятор управления ВЛ-80 — учебная игра-кабина (v4).
+/* Симулятор управления ВЛ-80 — учебная игра-кабина (v6).
    Здесь — физика, HUD и управление. Рендер сцены: pages/simview.js,
-   звук: pages/simaudio.js. Порядок запуска: пантограф -> ГВ -> реверсор -> тяга. */
+   звук: pages/simaudio.js. Порядок запуска: пантограф -> ГВ -> реверсор -> тяга.
+   Погода: st.weather = "rain" | "clear"; кнопка «Дождь» создаётся динамически. */
 "use strict";
 
 (function () {
@@ -29,6 +30,7 @@
     const st = {
         pos: 0, rev: "n", pantR: false, pantF: false, gv: false,
         brake: 0, light: false, v: 0, dist: 0,
+        weather: "rain",
         msg: "Подняй пантограф и включи главный выключатель.",
         passed: [], ended: false, score: null, lastJoint: -1
     };
@@ -46,6 +48,23 @@
     const btnPantR = $("btnPantR"), btnPantF = $("btnPantF"), btnGv = $("btnGv"), btnLight = $("btnLight"), btnHorn = $("btnHorn"), btnReset = $("btnReset");
     const posUp = $("posUp"), posDown = $("posDown");
     const revBtns = document.querySelectorAll(".rev-btn");
+
+    /* ---------- кнопка погоды (создаётся динамически) ---------- */
+    const btnWeather = document.createElement("button");
+    btnWeather.id = "btnWeather";
+    btnWeather.className = (btnLight.className || "btn").replace("on-amber", "").trim() || "btn";
+    btnLight.parentNode.insertBefore(btnWeather, btnLight.nextSibling);
+    function setWeather(w) {
+        st.weather = w;
+        btnWeather.textContent = w === "rain" ? "Дождь: вкл" : "Дождь: выкл";
+        btnWeather.classList.toggle("on", w === "rain");
+        say(w === "rain" ? "Пошёл дождь. Дворники работают." : "Распогодилось.");
+    }
+    setWeather("rain");
+    btnWeather.addEventListener("click", function () {
+        SA.click();
+        setWeather(st.weather === "rain" ? "clear" : "rain");
+    });
 
     function buildTicks(g, n) {
         if (!g) return;
